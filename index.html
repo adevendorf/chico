@@ -16,13 +16,7 @@ html{background:#090e26;overscroll-behavior:none}
 #stage{position:relative;flex:none}
 button{cursor:pointer;touch-action:none;color:#fff4cf;background:#292952;border:3px solid #130f2b;box-shadow:inset 0 3px #7775a9,inset 0 -5px #191931;border-radius:9px;font:bold 16px monospace;padding:0;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:3px solid #ffcd45}
-#screen{position:absolute;top:3.2%;right:14.8%;width:5.7%;min-width:34px;aspect-ratio:1;display:grid;place-items:center;border-radius:5px}
-body.map:not(.portrait) #screen{right:19%}
-#screen[hidden],#deck,#tip{display:none}
-#screen svg{width:65%;height:65%;pointer-events:none}
-#screen:active,#screen:hover{background:#515791}
-#screen[aria-pressed=true] .enter,#screen[aria-pressed=false] .exit{display:none}
-#notice{position:fixed;bottom:15%;width:min(90%,440px);z-index:3;padding:14px 18px;border:2px solid #ffcd45;background:#201e42;line-height:1.5;text-align:center;pointer-events:none}
+#deck,#tip{display:none}
 .touch.playing #deck{display:flex}
 #deck{--size:min(9vw,16vh,88px);--size:min(9vw,16dvh,88px);position:absolute;bottom:max(2%,8px);left:1.6%;right:1.6%;justify-content:space-between;align-items:flex-end;pointer-events:none}
 #deck.mirror{flex-direction:row-reverse}
@@ -43,19 +37,12 @@ body.map:not(.portrait) #screen{right:19%}
 .touch.portrait #tip{display:block;text-align:center;font-size:clamp(12px,2.4vw,20px);margin-bottom:4vh}
 .portrait #deck{--size:min(15vw,10dvh,98px);position:static;margin:4vh 1% 0}
 .portrait #deck .directions{opacity:1}
-.portrait #screen{top:auto;bottom:calc(100% + 6px);right:2%;width:42px}
 </style>
 </head>
 <body>
 <div id="tip">Turn sideways for a bigger view</div>
 <main id="stage">
 <canvas width="480" height="270" tabindex="0" aria-label="Chico and the Missing Moonbone. Enter to start, arrows to move and jump, Shift to sprint, Escape to pause."></canvas>
-<button id="screen" type="button" title="Enter fullscreen (F)" aria-label="Enter fullscreen" aria-pressed="false">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-<path class="enter" d="M3 10V3h7m4 0h7v7m0 4v7h-7m-4 0H3v-7"/>
-<path class="exit" d="M10 3v7H3m18 0h-7V3m0 18v-7h7M3 14h7v7"/>
-</svg>
-</button>
 <div id="deck">
 <div class="directions" role="group" aria-label="Directional pad">
 <button data-key="up" aria-label="Up">▲</button>
@@ -70,16 +57,15 @@ body.map:not(.portrait) #screen{right:19%}
 </div>
 </div>
 </main>
-<div id="notice" role="status" hidden></div>
-<script src="art.js?9281042ba80e"></script>
-<script src="cases.js?9281042ba80e"></script>
-<script src="neighborhood.js?9281042ba80e"></script>
-<script src="harbor.js?9281042ba80e"></script>
-<script src="sky.js?9281042ba80e"></script>
-<script src="adventures.js?9281042ba80e"></script>
-<script src="campaign.js?9281042ba80e"></script>
-<script src="profiles.js?9281042ba80e"></script>
-<script src="difficulty.js?9281042ba80e"></script>
-<script src="game.js?9281042ba80e"></script>
-<script src="device.js?9281042ba80e"></script>
+<script src="art.js?3a15de83a85e"></script>
+<script src="cases.js?3a15de83a85e"></script>
+<script src="neighborhood.js?3a15de83a85e"></script>
+<script src="harbor.js?3a15de83a85e"></script>
+<script src="sky.js?3a15de83a85e"></script>
+<script src="adventures.js?3a15de83a85e"></script>
+<script src="campaign.js?3a15de83a85e"></script>
+<script src="profiles.js?3a15de83a85e"></script>
+<script src="difficulty.js?3a15de83a85e"></script>
+<script src="game.js?3a15de83a85e"></script>
+<script src="device.js?3a15de83a85e"></script>
 </body></html>

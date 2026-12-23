@@ -1,5 +1,5 @@
 // The release and script list are maintained by node scripts/version.cjs.
-const release = '9281042ba80e'
+const release = '3a15de83a85e'
 const scripts = ["art.js","cases.js","neighborhood.js","harbor.js","sky.js","adventures.js","campaign.js","profiles.js","difficulty.js","game.js","device.js"]
 const version = 'chico-v' + release
 const assets = ['./chico.webmanifest', './chico-192.png', './chico-512.png',

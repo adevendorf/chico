@@ -19,7 +19,6 @@ Open index.html to play. Select **Case Map**, then choose a case. **Prev** and *
 
 | Action | Keyboard | Touch |
 |---|---|---|
-| Fullscreen | F | Four corners button near the top right |
 | Move | Left and Right | Left and Right on the cross |
 | Jump | Up or Space | Up on the cross or JUMP |
 | Sprint | Hold Shift | Tap RUN to toggle |
@@ -51,8 +50,6 @@ Choose a difficulty on the map before starting a case. Easy gives five lives, sh
 ## Tablet and offline use
 
 Keep the game files together. Direct file play uses local assets. For the installable version, serve the folder as a static site over HTTPS, open it while online and use the browser's install or home screen option. Allow the first load to finish before going offline. Localhost also works for development. A local file URL does not install the service worker.
-
-Tap the four corners button or press F again to leave fullscreen. If the browser blocks fullscreen, try opening the game directly in a browser or using its home screen install option.
 
 Progress uses browser storage. A different browser, device, installed app or site address can have separate saves. Clearing site data can erase them.
 

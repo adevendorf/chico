@@ -66,4 +66,4 @@ Run `node tests/neighborhood.cjs` from the project directory for progression, ga
 
 Books 4–10 add 70 cases built from new and existing route sections. The new obstacles and movement features include lanterns, bees, meteor strikes, conveyors and drums. Use the map heading to navigate directly to a book. Each book has an independent completion screen. Slot progress and saved flags retain their original case numbers.
 
-Test both thumb layouts in landscape and portrait. Check held directions, diagonal movement, sliding between arrows, simultaneous jumping and steering, interruption, rotation and entering and leaving fullscreen. See PLAY.md for the controls and book list.
+Test both thumb layouts in landscape and portrait. Check held directions, diagonal movement, sliding between arrows, simultaneous jumping and steering, interruption and rotation. See PLAY.md for the controls and book list.

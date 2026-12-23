@@ -74,12 +74,6 @@ function input(k){
 }
 const codes={KeyB:'library',KeyC:'resume',KeyY:'confirm',KeyS:'slots',KeyD:'modes',KeyR:'erase',PageDown:'next',PageUp:'prev',ShiftLeft:'sprint',ShiftRight:'sprint',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',ArrowDown:'down',Space:'jump',Enter:'start',Escape:'pause',KeyP:'pause',KeyM:'sound'}
 onkeydown=e=>{
- if(e.code==='KeyF'&&!e.metaKey&&!e.ctrlKey&&!e.altKey){
-   e.preventDefault()
-   if(!e.repeat)toggleScreen()
-   return
- }
- if(e.target?.id==='screen'&&['Enter','Space'].includes(e.code))return
  const k=['slots','modes','map','library'].includes(state)&&e.code==='ArrowUp'?'row':codes[e.code]
  if(!k)return
  e.preventDefault()

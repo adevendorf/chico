@@ -1,36 +1,7 @@
 const deck=document.querySelector('#deck')
 const stage=document.querySelector('#stage')
-const screenButton=document.querySelector('#screen')
-const screenNotice=document.querySelector('#notice')
 const keysOnDeck=[...deck.querySelectorAll('button')]
 const contacts=new Map()
-const isFullscreen=()=>!!(document.fullscreenElement||document.webkitFullscreenElement)
-let noticeTimer
-function showNotice(text){
- clearTimeout(noticeTimer)
- screenNotice.textContent=text;screenNotice.hidden=false
- noticeTimer=setTimeout(()=>screenNotice.hidden=true,6500)
-}
-async function toggleScreen(){
- screenButton.blur()
- screenNotice.hidden=true
- const root=document.documentElement
- try{
-   if(isFullscreen()){
-     const exit=document.exitFullscreen||document.webkitExitFullscreen
-     await exit.call(document)
-   }else{
-     const request=root.requestFullscreen||root.webkitRequestFullscreen
-     if(!request)throw new Error('Unavailable')
-     await request.call(root)
-   }
- }catch{
-   if(state==='play')change('paused')
-   showNotice('Fullscreen is unavailable here. Try opening the game in your browser, or use Add to Home Screen and launch it from there.')
- }
- fitScreen()
-}
-screenButton.onclick=toggleScreen
 function fitScreen(){
  const style=getComputedStyle(document.body)
  const width=document.body.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)
@@ -42,11 +13,6 @@ function fitScreen(){
  }
  document.body.classList.toggle('portrait',portrait)
  stage.style.width=Math.floor(Math.min(width,height*16/9))+'px'
- const active=isFullscreen()
- const label=active?'Exit fullscreen':'Enter fullscreen'
- screenButton.title=label+' (F)'
- screenButton.setAttribute('aria-label',label)
- screenButton.setAttribute('aria-pressed',String(active))
 }
 function paintKeys(){
  for(const button of keysOnDeck){
@@ -60,9 +26,7 @@ function paintKeys(){
 }
 function syncDevice(){
  document.body.classList.toggle('playing',state==='play')
- document.body.classList.toggle('map',state==='map')
  deck.classList.toggle('mirror',mirror)
- screenButton.hidden=!['title','play','paused','map'].includes(state)
  if(!fingers.size)contacts.clear()
  paintKeys()
 }
@@ -117,8 +81,6 @@ document.body.classList.toggle('touch',touch)
 fitScreen()
 syncDevice()
 addEventListener('resize',fitScreen)
-document.addEventListener('fullscreenchange',fitScreen)
-document.addEventListener('webkitfullscreenchange',fitScreen)
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){
    onblur()
