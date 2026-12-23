@@ -4,7 +4,7 @@ function tuneCourse(base,mode){
  const c=JSON.parse(JSON.stringify(base))
  const original=base.gaps||[base.gap]
  const sprint=i=>mode===3&&i%3===1
- const widths=original.map(([a,b],i)=>mode===0?Math.round((b-a)*.58):mode===2?98+i%4: sprint(i)?163:111)
+ const widths=original.map(([a,b],i)=>mode===0?Math.round((b-a)*.58):mode===2?98+i%4: base.wind?(sprint(i)?269:179):(sprint(i)?165:111))
  function shift(x){
    let out=x
    original.forEach(([a,b],i)=>{if(x>=b)out+=widths[i]-(b-a)})
@@ -40,6 +40,11 @@ function tuneCourse(base,mode){
    if(!best)break
    c.patrols.push([best,best-19,best+19])
  }
+ // Add upper-route sentries where the floor has no safe patrol room.
+ const shortage=base.patrols.length+extra-c.patrols.length
+ const perches=c.platforms.filter((s,i)=>!c.items.some(([j])=>j===i))
+ c.sentries=perches.filter((s,i)=>i%(mode===3?2:4)===0).slice(0,shortage+(mode===3?2:0))
+ if(c.sentries.length<shortage)c.sentries=perches.slice(0,shortage)
  const gates=c.reefs||c.lanes
  if(gates)for(let i=1;i<gates.length;i+=mode===3?2:5){
    const x=(gates[i-1][0]+gates[i][0])/2
@@ -51,7 +56,7 @@ function sprintSign(){
  if(difficulty!==3)return
  for(let [a,b] of gaps){
    if(a<cam-5||a>cam+540)continue
-   const sprint=b-a>130
+   const sprint=b-a>(course.wind?200:130)
    r(a-46,171,3,55,ink)
    box(a-77,149,67,23,sprint?'#a42143':'#15456a',sprint?'#ff8673':'#63defa',ink)
    txt(sprint?'SPRINT':'JUMP',a-44,157,1,white)

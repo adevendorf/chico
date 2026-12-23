@@ -7,7 +7,7 @@ const store = new Map()
 function session(test) {
   const localStorage = {
     setItem(key,value) { store.set(key,value) },
-    getItem(key) { return store.get(key) }
+    getItem(key) { return store.get(key) ?? null }
   }
   const context = {
     canvas:{}, navigator:{maxTouchPoints:1}, gold:'gold',ink:'ink',white:'white', assert, console, localStorage,
@@ -21,7 +21,7 @@ function session(test) {
 session(function playtest(){
   input('start')
   assert.equal(state,'map')
-  for (let i=0;i<10;i++) {
+  for (let i=0;i<30;i++) {
     input('pick'+i)
     assert.equal(state,'intro')
     input('start')
@@ -69,7 +69,7 @@ session(function playtest(){
       assert(items.find(a=>a.x===x&&a.kind===kind).taken)
     }
     // Traverse the entire level from spawn with movement and jump inputs only.
-    for(const distance of i<4?[45,80,100]:[[33],[33],[30],[74],[30],[98]][i-4]){
+    for(const distance of i<4?[45,80,100]:[({6:30,7:74,8:30,9:98,21:56,25:122,26:110,28:86})[i]||33]){
       reset()
       for(let tick=0;tick<3000&&state==='play';tick++){
         keys.r='right'
@@ -98,6 +98,7 @@ session(function playtest(){
           continue
         }
         keys.j='jump'
+        if(i>=10&&p.y<226&&gaps.some(([a])=>p.x>=a-70&&p.x<a-12))keys.j=null
         if(course.wind&&gaps.some(([,end])=>p.x>end&&p.x<end+78))keys.j=null
         const danger=[...robots,...fruit].some(a=>!a.dead&&a.x>p.x&&a.x-p.x<distance)
         if(p.ground&&p.y===226&&(danger||gaps.some(([x])=>p.x>=x-15&&p.x<x+5)))input('jump')
@@ -108,10 +109,10 @@ session(function playtest(){
       assert.equal(state,'won')
       assert.equal(total(),i+1)
     }
-    if(i===9){
+    if(i%10===9){
       input('start')
       assert.equal(state,'ending')
-      console.log('The Moon Clock and ending passed')
+      console.log(course.name,'and ending passed')
       input('start')
       assert.equal(state,'map')
       continue
@@ -125,8 +126,8 @@ session(function playtest(){
   }
 })
 session(function reload(){
-  assert.equal(total(),10)
-  for(let i=0;i<10;i++){
+  assert.equal(total(),30)
+  for(let i=0;i<30;i++){
     assert(progress[i].clue)
     assert(progress[i].best>0)
   }
@@ -221,4 +222,93 @@ session(function outOfOrder(){
   input('start')
   assert.equal(state,'ending')
   console.log('Boss gate and out-of-order ending passed')
+})
+
+store.clear()
+store.set('chico.moonbones.v1',JSON.stringify({5:{won:true,clue:true,best:36}}))
+session(function slotCheck(){
+ assert.equal(total(),1)
+ assert.equal(progress[5].best,36)
+ input('slots');input('option1')
+ assert.equal(total(),0)
+ input('modes');input('option3')
+ current=10;reset();record()
+ input('pause');input('map');input('slots');input('option2')
+ assert.equal(difficulty,1)
+ assert.equal(total(),0)
+ input('modes');input('option0')
+ current=20;reset();record()
+ input('pause');input('map');input('slots');input('option1')
+ assert.equal(difficulty,3)
+ assert.equal(progress[10].won,true)
+ input('slots');input('erase');input('back')
+ assert.equal(total(),1)
+ input('erase');input('confirm')
+ assert.equal(total(),0)
+})
+session(function verifySlots(){
+ assert.equal(slot,1)
+ assert.equal(total(),0)
+ assert.equal(difficulty,3)
+ selectSlot(2)
+ assert.equal(difficulty,0)
+ assert.equal(progress[20].won,true)
+ selectSlot(0)
+ assert.equal(progress[5].best,36)
+ console.log('Existing save, three slots, settings, cancel and start over passed')
+})
+session(function difficultyCheck(){
+ let sprintCount=0,regularCount=0
+ for(current=0;current<cases.length;current++){
+   let prev=0
+   for(difficulty=0;difficulty<4;difficulty++){
+     reset()
+     const population=robots.length+fruit.length+threats.length
+     assert(population>prev,'Population '+[current+1,difficulty,prev,population])
+     prev=population
+     if(difficulty===1)continue
+     for(const [a,b] of gaps){
+       const sprint=difficulty===3&&b-a>(course.wind?200:130)
+       if(difficulty===3)sprint?sprintCount++:regularCount++
+       const tries=difficulty===3?[[sprint,true,0],[sprint,false,13],...(sprint?[[false,false,0]]:[])]:[[false,true,6]]
+       for(const [run,expected,early] of tries){
+         reset()
+         checkpoint=flags.filter(x=>x<a).at(-1)
+         spawn()
+         keys.r='right'
+         if(run)keys.s='sprint'
+         for(let tick=0;tick<160;tick++){
+           if(!keys.j&&p.x>=a-early&&p.x<a+5){input('jump');keys.j='jump'}
+           if(p.x>b+15){keys.r=null;keys.j=null}
+           step()
+           if(p.x>b&&p.ground||p.x===checkpoint||p.y>231)break
+         }
+         assert.equal(p.x>b&&p.ground,expected,[current+1,difficulty,a,b,run,early,p.x,p.y].join(' '))
+       }
+     }
+   }
+ }
+ console.log('All gap checks passed. Extreme regular and sprint jumps:',regularCount,sprintCount)
+})
+
+store.clear()
+session(function reachCheckpoint(){
+ current=23;reset()
+ score=7;coins[0].taken=true
+ p.x=flags[0];step()
+ assert.equal(storedFlag().index,23)
+})
+session(function restoreCheckpoint(){
+ input('slots');input('option1')
+ assert.equal(storedFlag(),null)
+ input('slots');input('option0')
+ input('resume')
+ assert.equal(current,23)
+ assert.equal(state,'play')
+ assert.equal(p.x,flags[0])
+ assert(coins[0].taken)
+ assert(score>=7)
+ input('pause');input('map');input('slots');input('erase');input('confirm')
+ assert.equal(storedFlag(),null)
+ console.log('Checkpoint resume and reset passed')
 })

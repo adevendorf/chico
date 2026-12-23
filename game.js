@@ -72,7 +72,7 @@ function input(k){
  if(k==='jump')buffer=8
  if(k==='down'&&p.ground&&p.y<226){p.ride=null;p.y+=3;p.ground=false;coyote=0;p.vy=1}
 }
-const codes={KeyS:'slots',KeyD:'modes',KeyR:'erase',PageDown:'next',PageUp:'prev',ShiftLeft:'sprint',ShiftRight:'sprint',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',ArrowDown:'down',Space:'jump',Enter:'start',Escape:'pause',KeyP:'pause',KeyM:'sound'}
+const codes={KeyC:'resume',KeyY:'confirm',KeyS:'slots',KeyD:'modes',KeyR:'erase',PageDown:'next',PageUp:'prev',ShiftLeft:'sprint',ShiftRight:'sprint',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',ArrowDown:'down',Space:'jump',Enter:'start',Escape:'pause',KeyP:'pause',KeyM:'sound'}
 onkeydown=e=>{let k=['slots','modes','map'].includes(state)&&e.code==='ArrowUp'?'row':codes[e.code];if(!k)return;e.preventDefault();if(!e.repeat){audio();input(k);keys[e.code]=k}}
 onkeyup=e=>delete keys[e.code]
 function held(k){return Object.values(keys).includes(k)||[...fingers.values()].includes(k)}
@@ -97,6 +97,7 @@ let autoRun=false
 const activeSlot=readValue('chico.active')
 let current=selectSlot([0,1,2].includes(activeSlot)?activeSlot:0)
 function record(){
+ if(storedFlag()?.index===current)forgetFlag()
  const old=progress[current]||{}
  progress[current]={won:true,clue:old.clue||found,best:Math.max(score,old.best||0)}
  save()
@@ -125,6 +126,7 @@ function reset(){
  autoRun=false;change('play');checkpoint=false;spawn();lives=difficulty===0?5:3;score=stomps=0;beat=ticks=0
  particles=[];timer=0;found=false
  robots=course.patrols.map(([x,min,max],i)=>({x,min,max,v:(i%2?-.8:-.62)*(current<4?1:1.55+(Math.min(9,current)-4)*.18)}))
+ for(const [x,y,w] of course.sentries||[])robots.push({x:x+w/2,y:y-17,min:x+10,max:x+w-10,v:.82,perch:true})
  fruit=(course.fruit||[]).map(([min,max])=>({min,max,x:max,v:current===5||current>=10?-1.95:-1.5}))
  carts=(course.carts||[]).map(([min,max])=>({min,max,x:min,v:.65}))
  jets=(course.jets||[]).map((x,i)=>({x,phase:i*43,height:0}))
@@ -143,7 +145,15 @@ function reset(){
  }
  harborStart()
  skyStart()
- for(let [gapStart,gapEnd] of gaps)for(let i=-2;i<=2;i++)coins.push({x:(gapStart+gapEnd)/2+i*21,y:155+7*i*i})
+ for(let [gapStart,gapEnd] of gaps){
+   if(difficulty===3){
+     const count=course.wind?8:6
+     for(let j=1;j<count;j++){
+       const f=j/count
+       coins.push({x:gapStart+f*(gapEnd-gapStart),y:211-63*Math.sin(Math.PI*(course.wind?Math.pow(f,.65):f))})
+     }
+   }else for(let i=-2;i<=2;i++)coins.push({x:(gapStart+gapEnd)/2+i*21,y:155+7*i*i})
+ }
  tune(60,64,67)
 }
 function burst(x,y,col=gold){
@@ -152,7 +162,7 @@ function burst(x,y,col=gold){
 function say(str){notice=str;timer=100}
 function loseLife(){
  lives--;tune(55,50,43)
- if(!lives){change('over');return}
+ if(!lives){if(storedFlag()?.index===current)forgetFlag();change('over');return}
  spawn();say('TRY AGAIN!')
  // A held direction should not run Chico straight back into the hole.
  keys={};fingers.clear()
@@ -251,8 +261,8 @@ function step(){
      bot.x=bot.home+18*Math.cos(ticks*.027)
      bot.y=bot.base+bot.range*Math.sin(ticks*.027+bot.home)
    }else move(bot)
-   const orange=fruit.includes(bot),top=bot.sub?bot.y:orange?206:209
-   if(bot.sub&&p.y>top+36)continue
+   const orange=fruit.includes(bot),top=bot.sub||bot.perch?bot.y:orange?206:209
+   if((bot.sub||bot.perch)&&p.y>top+36)continue
    const stomp=old<=top+4&&p.vy>0
    if(Math.abs(bot.x-p.x)>(stomp?21:15)||p.y<top)continue
    if(stomp||p.star){
@@ -265,7 +275,7 @@ function step(){
  }
  for(let a of coins)if(!a.taken&&((p.magnet&&Math.hypot(a.x-p.x,a.y-p.y+11)<86)||(Math.abs(a.x-p.x)<13&&Math.abs(a.y-p.y+11)<16))){a.taken=true;score++;burst(a.x,a.y);tone(84);tone(91,.1,.06)}
  for(let a of items)if(!a.taken&&Math.abs(p.x-a.x)<18&&Math.abs(p.y-12-a.y)<30)collect(a)
- for(let flag of flags)if(checkpoint<flag&&p.x>=flag-2){checkpoint=flag;say('CHECKPOINT!');tune(72,76,79)}
+ for(let flag of flags)if(checkpoint<flag&&p.x>=flag-2){checkpoint=flag;saveFlag();say('CHECKPOINT!');tune(72,76,79)}
  cam+=(Math.min(course.length-480,Math.max(0,p.x-163))-cam)*.14
  if(p.x>=course.length-63&&!chief?.hp&&(!(p.water||p.flying)||Math.abs(p.y-158)<35)){
 
@@ -391,6 +401,8 @@ function title(){
  button('slots',10,8,70,25,'SLOT '+(slot+1))
  button('modes',82,8,79,25,modes[difficulty])
  controls()
+ const run=storedFlag()
+ if(run){button('resume',111,234,258,30,(touch?'':'C - ')+'RESUME '+(run.index+1)+' / '+modes[run.mode],true);return}
  txt(touch?'TAP CASE MAP TO PLAY  /  LANDSCAPE RECOMMENDED':'ARROWS MOVE   /   SHIFT SPRINTS   /   SPACE JUMPS   /   ENTER STARTS',240,246,1,cream)
 }
 function panel(title,lines,action){
@@ -436,6 +448,11 @@ function caseMap(){
  }
  button('prev',7,237,97,30,'- PREV')
  button('next',376,237,97,30,'NEXT +')
+ const run=storedFlag()
+ if(run){
+   button('resume',113,237,254,30,(touch?'':'C - ')+'RESUME '+(run.index+1)+' / '+modes[run.mode],true)
+   return
+ }
  txt('BOOK '+(chapter()+1)+' OF 3',240,239,1,gold)
  txt(!canSave?'STORAGE UNAVAILABLE':touch?'TAP A CASE TO PLAY':'S SAVES   D DIFFICULTY   ENTER PLAY',240,254,1,cream)
 }
@@ -449,7 +466,7 @@ function draw(){
  switch(state){
  case 'intro':panel(name,difficulty===3?[...cases[current].intro.slice(0,4),'RED SIGN - SPRINT! JUMP AT THE EDGE.']:cases[current].intro,"LET'S GO");break
  case 'help':panel('DETECTIVE GUIDE',[touch?'TAP LEFT OR RIGHT TO RUN. HOLD UP TO JUMP.':'LEFT AND RIGHT RUN. UP OR SPACE JUMPS.','HOLD FOR A HIGH JUMP. DOWN DROPS OFF PLATFORMS.','LAND ON ROBOTS. FIND A MAGNIFIER FOR A CLUE.',touch?'TAP RUN TO TOGGLE SPRINT. JUMP THE GAP!':'HOLD SHIFT TO SPRINT. JUMP THE GAP!',touch?'TAP PAUSE TO TAKE A BREAK.':'ESC PAUSES. M TURNS SOUND ON OR OFF.'],'BACK');break
- case 'paused':panel('CASE PAUSED',[name,progress[current]?.clue?course.clue:'FIND THE GOLD MAGNIFIER FOR A CLUE.',p.water||p.flying?'HOLD UP TO RISE OR DOWN TO DIVE.':touch?'TAP RUN TO TOGGLE SPRINT.':'HOLD SHIFT TO SPRINT.','','LEAVING FOR THE MAP RESTARTS THIS RUN.'],'RESUME');break
+ case 'paused':panel('CASE PAUSED',[name,progress[current]?.clue?course.clue:'FIND THE GOLD MAGNIFIER FOR A CLUE.',p.water||p.flying?'HOLD UP TO RISE OR DOWN TO DIVE.':touch?'TAP RUN TO TOGGLE SPRINT.':'HOLD SHIFT TO SPRINT.','',checkpoint?'RESUME FROM YOUR SAVED FLAG ON THE MAP.':'REACH A FLAG TO SAVE THIS RUN.'],'RESUME');break
  case 'over':panel('TRY AGAIN!',['THE CATCHERS GOT YOU THIS TIME.','','HOLD JUMP TO REACH THE HIGH PLATFORMS.','FOLLOW THE BISCUITS OVER THE GAP!'],'RETRY');break
  case 'won':panel('MOONBONE FOUND!',[chapterCount()+' OF 10 BONES IN THIS BOOK','BISCUITS '+score+'/'+coins.length+'    ROBOTS '+stomps+'/'+robots.length,progress[current]?.clue?'CLUE - '+course.clue:'OPTIONAL CLUE STILL HIDDEN',course.exit,chapterCount()===10?'ALL TEN BONES FOUND!':current%10===9?'FIND THE OTHER BONES IN THIS BOOK.':''],chapterCount()===10?['FIX CLOCK','STOP TRAIN','LIGHT UP'][chapter()]:current%10===9?'CASE MAP':'NEXT CASE');break
  }

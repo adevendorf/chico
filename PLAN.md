@@ -37,7 +37,7 @@ Moonlit Manor spans 2,040 world pixels. Cases 2–4 are about 20% longer. The ha
 | Salty Slipper | 3,680 | 4 | 4 | Bobbing decks, rolling barrels and wider jumps |
 | Bubble Bay | 4,050 | 2 | 5 | Dive through twelve reef openings with moving hazards and eight currents |
 
-Phase 4 is ready for playtesting. Underwater, hold Up to rise, release it to sink slowly and hold Down to dive. Upward currents slow an idle descent. The tablet puts these buttons together on the right. Swimming has no breath timer. A flag applies during the current run. Completed cases, best scores and clues persist locally.
+Phase 5 and the two additional adventures are available for playtesting. Underwater, hold Up to rise, release it to sink slowly and hold Down to dive. Upward currents slow an idle descent. The tablet puts these buttons together on the right. Swimming has no breath timer. A flag saves one resumable checkpoint per slot. Completed cases, best scores and clues persist locally.
 
 ## Sky and finale playtest
 
@@ -47,10 +47,16 @@ Phase 4 is ready for playtesting. Underwater, hold Up to rise, release it to sin
 | Cloud Patrol | 4,540 | Cross both launch gaps and steer with Up and Down. Fly between balloons and try the eight-second biscuit magnet. |
 | The Moon Clock | 4,820 | Cross the gear works and land on the Chief Catcher three times. Each stomp turns off one red light. |
 
-The map opens every case for testing. Winning the last case first leaves the other Moonbones available. Collect all ten in any order and choose Fix Clock to see the ending. Phase 5 awaits playtest feedback.
+The map opens every case for testing. Winning the last case first leaves the other Moonbones available. Collect all ten in any order and choose Fix Clock to see the ending. The first ending is preserved as Book 1. See PLAY.md for the added books, difficulty, save slots and offline setup.
 
 ## Course rules
 
 Every level must include at least one open gap that requires a jump, with a clear landing area and an arc of biscuits. Test that walking or sprinting alone cannot cross it and a normal running jump can. Use a broken floor after the manor flag, a street excavation, a gap between market roofs, a broken park bridge, missing pier planks, an open cargo hatch, a split rock ledge before diving, a missing lighthouse landing, a gap between launch decks before flight, and a break between clock gears.
 
 Single player. Left and right move, Up or Space jumps, Down drops through shelves. Hold jump for height. Hold either Shift key to sprint or tap RUN on touchscreens to toggle sprint. In water and air use Up and Down for vertical control. Keep a touch equivalent for every action. Stomp from above, avoid side contact. A shield absorbs one hit. Extra Life adds a retry, Super Speed boosts running, Invincibility protects on contact, and Magnet draws biscuits closer. Give temporary powers visible countdowns. Keep main routes possible without powers and put optional rewards on trickier paths.
+
+## Release candidate
+
+The game now includes three independent books, each with ten cases. Book 2 follows the runaway Star Rail. Book 3 restores the northern rescue beacons. The original cases and saves remain in the first book. All 30 cases can be replayed individually.
+
+Run `node tests/neighborhood.cjs` from the project directory for progression, gap, movement, slot isolation, reset and resume checks. Normal-mode runs cover all 30 cases. The other settings have automated gap and enemy-count checks. Physical tablet checks, playtesting with ages 8–12 and store submission remain outside the verified build.

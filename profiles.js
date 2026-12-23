@@ -53,6 +53,7 @@ function save(){
  writeValue(slotKey(slot),progress)
 }
 function clearSlot(){
+ forgetFlag()
  progress=memory[slot]={}
  writeValue(slotKey(slot),progress)
  current=0
@@ -79,6 +80,7 @@ function profileInput(k){
    return true
  }
  if(state!=='map'&&state!=='title')return false
+ if(k==='resume'){resumeFlag();return true}
  if(k==='slots'){cursor=slot;change('slots');return true}
  if(k==='modes'){cursor=difficulty;change('modes');return true}
  if(state==='map'&&['prev','next'].includes(k)){
@@ -98,7 +100,7 @@ function profileScreen(){
    txt('ALL 30 CASES WILL RESET. THIS CANNOT BE UNDONE.',240,123)
    txt('YOUR OTHER TWO SLOTS WILL STAY SAFE.',240,141)
    button('back',77,166,144,36,'CANCEL',true)
-   button('confirm',236,166,168,36,'ERASE SLOT '+(slot+1))
+   button('confirm',236,166,168,36,(touch?'':'Y - ')+'ERASE SLOT '+(slot+1))
    return
  }
  const slots=state==='slots'
@@ -120,6 +122,44 @@ function profileScreen(){
      txt(modeInfo[i][1],x+246,y+24,1,'#97fbb3')
    }
  }
- if(slots)button('erase',133,201,214,32,'START OVER SLOT '+(slot+1))
+ if(slots)button('erase',118,201,244,32,(touch?'':'R - ')+'START OVER SLOT '+(slot+1))
  txt(!canSave?'SESSION ONLY / STORAGE UNAVAILABLE':slots?'START OVER ONLY AFFECTS THE ACTIVE SLOT':'ALL MODES SHARE THE SAME MOONBONES',240,248,1,cream)
+}
+
+// One resumable flag per slot. Starting a replay does not replace it until
+// the player reaches another flag. Restore the course at its saved difficulty.
+const checkpointMemory=[null,null,null]
+function storedFlag(){
+ const run=readValue(slotKey(slot)+'.flag')||(!canSave&&checkpointMemory[slot])
+ if(!run||!cases[run.index]||!modes[run.mode]||!Array.isArray(run.biscuits)||!Array.isArray(run.pickups)||!Array.isArray(run.bots))return null
+ return run
+}
+function forgetFlag(){
+ checkpointMemory[slot]=null
+ writeValue(slotKey(slot)+'.flag',null)
+}
+function saveFlag(){
+ const run={index:current,mode:difficulty,checkpoint,lives,score,stomps,found,ticks,
+   biscuits:coins.map(a=>!!a.taken),pickups:items.map(a=>!!a.taken),
+   bots:[...robots,...fruit].map(a=>!!a.dead),shield:p.shield,chiefHP:chief?.hp}
+ checkpointMemory[slot]=run
+ writeValue(slotKey(slot)+'.flag',run)
+}
+function resumeFlag(){
+ const run=storedFlag()
+ if(!run)return
+ current=run.index
+ setMode(run.mode)
+ reset()
+ if(!flags.includes(run.checkpoint))return forgetFlag()
+ checkpoint=run.checkpoint
+ spawn()
+ ticks=run.ticks
+ lives=run.lives;score=run.score;stomps=run.stomps;found=run.found
+ p.shield=run.shield
+ coins.forEach((a,i)=>a.taken=run.biscuits[i])
+ items.forEach((a,i)=>a.taken=run.pickups[i])
+ ;[...robots,...fruit].forEach((a,i)=>a.dead=run.bots[i])
+ if(chief)chief.hp=run.chiefHP
+ say('BACK AT THE FLAG!')
 }
