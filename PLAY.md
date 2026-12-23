@@ -55,3 +55,7 @@ Keep the game files together. Direct file play uses local assets. For the instal
 Tap the four corners button or press F again to leave fullscreen. If the browser blocks fullscreen, try opening the game directly in a browser or using its home screen install option.
 
 Progress uses browser storage. A different browser, device, installed app or site address can have separate saves. Clearing site data can erase them.
+
+## Publishing an update
+
+Run `node scripts/version.cjs` after editing the game and before publishing the folder. It updates the script URLs in `index.html` and the offline cache in `offline.js` with the same content-based release ID. Publish both files along with the game assets. Configure any hosting cache to revalidate HTML and respect query strings.

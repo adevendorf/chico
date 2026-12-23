@@ -129,5 +129,5 @@ addEventListener('pagehide',()=>onblur())
 if(location.protocol!=='file:'){
  const link=document.createElement('link')
  link.rel='manifest';link.href='chico.webmanifest';document.head.append(link)
- if('serviceWorker' in navigator)navigator.serviceWorker.register('./offline.js').catch(()=>{})
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('./offline.js'+new URL(document.currentScript.src).search,{updateViaCache:'none'}).catch(()=>{})
 }
