@@ -12,25 +12,64 @@
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 body{margin:0;background:#090e26;color:#fff4cf;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;height:100dvh;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);font:700 16px monospace}
 canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated;outline:none;flex:none}
-#deck,#tip{display:none}
-@media (orientation:portrait) and (pointer:coarse){
- #tip{display:block;text-align:center;font-size:clamp(12px,2.4vw,20px);margin:0 0 4vh}
- body.playing #deck{display:flex;align-items:center;justify-content:space-between;width:96%;margin-top:5vh}
- #deck div{display:flex;gap:1vw}
- #deck.mirror{flex-direction:row-reverse}
- button{font:bold 4vw monospace;width:17vw;height:17vw;border:3px solid #7775a9;border-bottom:8px solid #171931;background:#292952;color:#fff4cf;border-radius:10px}
- button[data-key=jump],button.active{background:#62db4a;color:#130f2b;border-color:#b8ff72}
- button:active{transform:translateY(4px);background:#ffcd45;color:#130f2b}
-}
+html{background:#090e26;overscroll-behavior:none}
+#stage{position:relative;flex:none}
+button{cursor:pointer;touch-action:none;color:#fff4cf;background:#292952;border:3px solid #130f2b;box-shadow:inset 0 3px #7775a9,inset 0 -5px #191931;border-radius:9px;font:bold 16px monospace;padding:0;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #ffcd45}
+#screen{position:absolute;top:3.2%;right:14.8%;width:5.7%;min-width:34px;aspect-ratio:1;display:grid;place-items:center;border-radius:5px}
+body.map:not(.portrait) #screen{right:19%}
+#screen[hidden],#deck,#tip{display:none}
+#screen svg{width:65%;height:65%;pointer-events:none}
+#screen:active,#screen:hover{background:#515791}
+#screen[aria-pressed=true] .enter,#screen[aria-pressed=false] .exit{display:none}
+#notice{position:fixed;bottom:15%;width:min(90%,440px);z-index:3;padding:14px 18px;border:2px solid #ffcd45;background:#201e42;line-height:1.5;text-align:center;pointer-events:none}
+.touch.playing #deck{display:flex}
+#deck{--size:min(9vw,16vh,88px);--size:min(9vw,16dvh,88px);position:absolute;bottom:max(2%,8px);left:1.6%;right:1.6%;justify-content:space-between;align-items:flex-end;pointer-events:none}
+#deck.mirror{flex-direction:row-reverse}
+#deck .directions{display:grid;grid-template-columns:repeat(3,var(--size));grid-template-rows:repeat(3,var(--size));pointer-events:auto;opacity:.82}
+#deck button{width:var(--size);height:var(--size);font-size:calc(var(--size)*.41);border-radius:16%;pointer-events:auto}
+#deck [data-key=left]{grid-area:2/1;border-radius:18% 0 0 18%;border-right:0}
+#deck [data-key=right]{grid-area:2/3;border-radius:0 18% 18% 0;border-left:0}
+#deck [data-key=up]{grid-area:1/2;border-radius:18% 18% 0 0;border-bottom:0;box-shadow:inset 0 3px #7775a9}
+#deck [data-key=down]{grid-area:3/2;border-radius:0 0 18% 18%;border-top:0}
+.directions span{grid-area:2/2;background:#292952;display:grid;place-items:center}
+.directions span:before{content:'';width:40%;aspect-ratio:1;background:#464674;border-radius:50%;box-shadow:inset 0 4px #191931}
+#deck .actions{display:flex;align-items:flex-end;gap:1.25vw;padding-bottom:calc(var(--size)*.16)}
+#deck.mirror .actions{flex-direction:row-reverse}
+#deck button[data-key=run]{width:calc(var(--size)*1.13);height:calc(var(--size)*1.12);font-size:calc(var(--size)*.28)}
+#deck button[data-key=jump]{width:calc(var(--size)*1.55);height:calc(var(--size)*1.55);font-size:calc(var(--size)*.34)}
+#deck button[data-key=jump],#deck .active{background:#62db4a;color:#130f2b;box-shadow:inset 0 4px #c3ff77,inset 0 -6px #278543}
+#deck button.pressed{background:#ffcd45;color:#130f2b;box-shadow:inset 0 5px #d98a28}
+.touch.portrait #tip{display:block;text-align:center;font-size:clamp(12px,2.4vw,20px);margin-bottom:4vh}
+.portrait #deck{--size:min(15vw,10dvh,98px);position:static;margin:4vh 1% 0}
+.portrait #deck .directions{opacity:1}
+.portrait #screen{top:auto;bottom:calc(100% + 6px);right:2%;width:42px}
 </style>
 </head>
 <body>
 <div id="tip">Turn sideways for a bigger view</div>
+<main id="stage">
 <canvas width="480" height="270" tabindex="0" aria-label="Chico and the Missing Moonbone. Enter to start, arrows to move and jump, Shift to sprint, Escape to pause."></canvas>
+<button id="screen" type="button" title="Enter fullscreen (F)" aria-label="Enter fullscreen" aria-pressed="false">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+<path class="enter" d="M3 10V3h7m4 0h7v7m0 4v7h-7m-4 0H3v-7"/>
+<path class="exit" d="M10 3v7H3m18 0h-7V3m0 18v-7h7M3 14h7v7"/>
+</svg>
+</button>
 <div id="deck">
-<div><button data-key="left" aria-label="Left">◀</button><button data-key="right" aria-label="Right">▶</button></div>
-<button data-key="run">RUN</button>
-<div><button data-key="down" aria-label="Down">▼</button><button data-key="jump" aria-label="Jump or rise">▲</button></div>
+<div class="directions" role="group" aria-label="Directional pad">
+<button data-key="up" aria-label="Up">▲</button>
+<button data-key="left" aria-label="Left">◀</button>
+<span aria-hidden="true"></span>
+<button data-key="right" aria-label="Right">▶</button>
+<button data-key="down" aria-label="Down">▼</button>
 </div>
-<script src="art.js"></script><script src="cases.js"></script><script src="neighborhood.js"></script><script src="harbor.js"></script><script src="sky.js"></script><script src="adventures.js"></script><script src="profiles.js"></script><script src="difficulty.js"></script><script src="game.js"></script><script src="device.js"></script>
+<div class="actions">
+<button data-key="run" aria-pressed="false">RUN</button>
+<button data-key="jump" aria-label="Jump or rise">JUMP</button>
+</div>
+</div>
+</main>
+<div id="notice" role="status" hidden></div>
+<script src="art.js"></script><script src="cases.js"></script><script src="neighborhood.js"></script><script src="harbor.js"></script><script src="sky.js"></script><script src="adventures.js"></script><script src="campaign.js"></script><script src="profiles.js"></script><script src="difficulty.js"></script><script src="game.js"></script><script src="device.js"></script>
 </body></html>

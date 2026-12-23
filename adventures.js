@@ -45,7 +45,7 @@ function adventure(index){
  const section=735+index%4*17+(hard?34:0)
  const data={name,theme,clue,exit,mode,route,flags:[],gaps:[],platforms:[],patrols:[],items:[],loot:[],
    carts:[],fruit:[],jets:[],springs:[],gulls:[],lifts:[],ice:[],pulse:[],bats:[],swimmers:[],
-   gears:[],tempo:.114+((index*7)%17)*.002}
+   tricks:[],gears:[],tempo:.114+((index*7)%17)*.002}
  let warnings=[]
  let start=0
  for(let j=0;j<route.length;j++){
@@ -68,6 +68,8 @@ function adventure(index){
    }
    if(!warnings.includes(feature))warnings.push(feature)
    switch(feature){
+     case 'trampoline':case 'belt':case 'lantern':case 'bee':case 'meteor':
+       data.tricks.push([base+290,feature]);break
      case 'cart':data.carts.push([base+226,base+301]);break
      case 'barrel':data.fruit.push([base+220,base+344]);break
      case 'spring':data.springs.push(base+266);break
@@ -93,7 +95,7 @@ function adventure(index){
    const begin=start+255
    data[air?'launch':'dive']=begin
    const gates=[]
-   const count=16+Math.floor(index/3)
+   const count=index<20?16+Math.floor(index/3):18+index%6
    for(let j=0;j<count;j++){
      const x=begin+260+j*(air?194:221)
      let y=([0,1,1,0,1,0,0,1][(j+index)%8]?108:171)+(j*11+index)%13-6
@@ -133,6 +135,7 @@ function train(x,y){
  for(let i=0;i<5;i++)oval(x+270-i*11,y-18-i*6,5+i,5+i,'#ecdcef63')
 }
 function frontier(data,offset,t){
+ if(data.book!==undefined)return panorama(data,offset,t)
  const n=data.theme
  let hue=[236,211,257,197,278,225,220,249,268,237][n]
  const colors=['#da8a63','#54bc72','#bd8051','#6ad4dd','#ef8056','#ffac74','#a2ddff','#9d8af8','#fa5558','#54ebcb']
@@ -202,11 +205,13 @@ function batPos(x){return 150+Math.sin(ticks*.05+x)*55}
 function liveRail(x){return (ticks+x)%160<79}
 function frontierContact(){
  if(!course.route)return false
+ if(campaignContact())return true
  for(let x of course.bats)if(Math.abs(x-p.x)<14&&Math.abs(batPos(x)-p.y+12)<16&&hitPlayer())return true
  for(let x of course.pulse)if(liveRail(x)&&Math.abs(x-p.x)<18&&p.y>206&&hitPlayer())return true
  return false
 }
 function frontierProps(){
+ campaignProps()
  for(let [a,b] of course.ice){
    r(a,226,b-a,8,'#76dffa')
    for(let x=a;x<b-5;x+=13)line(x,233,x+6,227,white,2)
@@ -223,6 +228,7 @@ function frontierProps(){
  }
 }
 function sequelEnding(){
+ if(chapter()>=3)return campaignEnding()
  let t=time-endingTime,rail=chapter()===1
  frontier(cases[rail?10:24],0,t)
  if(rail)train(Math.min(98,-300+t*140),130)
@@ -237,6 +243,6 @@ function sequelEnding(){
  r(0,183,480,87,ink)
  txt(rail?'TRAIN RESCUED!':'RESCUE COMPLETE!',240,193,2,gold)
  txt(rail?'TEN POWER BONES STOP THE STAR RAIL IN TIME.':'ALL TEN BEACONS SHINE. THE SCOUTS ARE HOME!',240,214)
- txt(rail?'A LETTER FROM THE NORTH IS WAITING FOR CHICO.':total()===30?'30 MOONBONES FOUND! MASTER DETECTIVE!':'CHICO EARNS THE NORTHERN RESCUE BADGE.',240,229,1,'#95fbb4')
+ txt(rail?'A LETTER FROM THE NORTH IS WAITING FOR CHICO.':total()===cases.length?'100 MOONBONES FOUND! MASTER DETECTIVE!':'CHICO EARNS THE NORTHERN RESCUE BADGE.',240,229,1,'#95fbb4')
  button('map',182,241,116,26,'CASE MAP')
 }

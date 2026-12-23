@@ -1,22 +1,30 @@
 # Chico and the Missing Moonbone
 
-Open index.html to play. Select **Case Map**, then choose a case. **Prev** and **Next** switch books. All cases are open for playtesting. Complete any book's ten cases in any order to see its ending.
+Open index.html to play. Select **Case Map**, then choose a case. **Prev** and **Next** switch books. Tap the book title or press **B** on the map to jump directly to any of the ten books. All cases are open for playtesting. Complete any book's ten cases in any order to see its ending.
 
 | Book | Cases | Mystery |
 |---|---|---|
 | Missing Moonbone | 1–10 | Repair the Moon Clock and stop the Catchers chasing pups. |
 | Star Rail | 11–20 | Track down the runaway train and restore its brakes. |
 | Aurora Rescue | 21–30 | Light the beacons and guide the lost scouts home. |
+| Bellwood Fair | 31–40 | Bring back the music at the fair. |
+| Coral Crown | 41–50 | Find the missing crown on the reef. |
+| Ghost Library | 51–60 | Recover the missing pages. |
+| Wildflower Way | 61–70 | Help the queen restore bee mail. |
+| Volcano Vault | 71–80 | Start the cooling pumps. |
+| Orbit Express | 81–90 | Fix the runaway satellite. |
+| Moonbone Legend | 91–100 | Restore the rescue stations and reach Century Tower. |
 
 ## Controls
 
 | Action | Keyboard | Touch |
 |---|---|---|
-| Move | Left and Right | Left and right buttons |
-| Jump | Up or Space | Up button |
+| Fullscreen | F | Four corners button near the top right |
+| Move | Left and Right | Left and Right on the cross |
+| Jump | Up or Space | Up on the cross or JUMP |
 | Sprint | Hold Shift | Tap RUN to toggle |
-| Drop through platforms | Down | Down button |
-| Swim and fly | Up and Down | Up and Down buttons |
+| Drop through platforms | Down | Down on the cross |
+| Swim and fly | Up and Down | Up and Down on the cross |
 | Pause | Escape or P | Pause icon |
 | Sound | M | Speaker icon |
 | Choose a case | Arrows and Enter | Tap a card |
@@ -26,7 +34,7 @@ Open index.html to play. Select **Case Map**, then choose a case. **Prev** and *
 
 Hold jump for height. Land on robots from above. Hold jump in blue updrafts to glide, then release to land. Chico slowly sinks in water unless you hold Up. The red-tipped spinning lights, bats, puffers and electric rails are hazards. Watch for red flashes and use the higher paths.
 
-On a touchscreen, pause and tap the jump-side button to swap hands. Rotate to landscape for the largest game view. In portrait, buttons move below the game.
+Slide one thumb around the cross to change direction or hold diagonally. Use the other thumb for JUMP or tap RUN to toggle sprinting. Rotation pauses play. To switch hands, pause and tap the jump-side button to swap hands. Rotate to landscape for the largest game view. In portrait, buttons move below the game.
 
 ## Saves and starting over
 
@@ -44,4 +52,6 @@ Choose a difficulty on the map before starting a case. Easy gives five lives, sh
 
 Keep the game files together. Direct file play uses local assets. For the installable version, serve the folder as a static site over HTTPS, open it while online and use the browser's install or home screen option. Allow the first load to finish before going offline. Localhost also works for development. A local file URL does not install the service worker.
 
-Progress uses browser storage. A different browser, device, installed app or site address can have separate saves. Clearing site data can erase them. The ZIP contains no personal saves.
+Tap the four corners button or press F again to leave fullscreen. If the browser blocks fullscreen, try opening the game directly in a browser or using its home screen install option.
+
+Progress uses browser storage. A different browser, device, installed app or site address can have separate saves. Clearing site data can erase them.

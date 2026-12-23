@@ -72,26 +72,44 @@ function input(k){
  if(k==='jump')buffer=8
  if(k==='down'&&p.ground&&p.y<226){p.ride=null;p.y+=3;p.ground=false;coyote=0;p.vy=1}
 }
-const codes={KeyC:'resume',KeyY:'confirm',KeyS:'slots',KeyD:'modes',KeyR:'erase',PageDown:'next',PageUp:'prev',ShiftLeft:'sprint',ShiftRight:'sprint',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',ArrowDown:'down',Space:'jump',Enter:'start',Escape:'pause',KeyP:'pause',KeyM:'sound'}
-onkeydown=e=>{let k=['slots','modes','map'].includes(state)&&e.code==='ArrowUp'?'row':codes[e.code];if(!k)return;e.preventDefault();if(!e.repeat){audio();input(k);keys[e.code]=k}}
+const codes={KeyB:'library',KeyC:'resume',KeyY:'confirm',KeyS:'slots',KeyD:'modes',KeyR:'erase',PageDown:'next',PageUp:'prev',ShiftLeft:'sprint',ShiftRight:'sprint',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',ArrowDown:'down',Space:'jump',Enter:'start',Escape:'pause',KeyP:'pause',KeyM:'sound'}
+onkeydown=e=>{
+ if(e.code==='KeyF'&&!e.metaKey&&!e.ctrlKey&&!e.altKey){
+   e.preventDefault()
+   if(!e.repeat)toggleScreen()
+   return
+ }
+ if(e.target?.id==='screen'&&['Enter','Space'].includes(e.code))return
+ const k=['slots','modes','map','library'].includes(state)&&e.code==='ArrowUp'?'row':codes[e.code]
+ if(!k)return
+ e.preventDefault()
+ if(!e.repeat){audio();input(k);keys[e.code]=k}
+}
 onkeyup=e=>delete keys[e.code]
-function held(k){return Object.values(keys).includes(k)||[...fingers.values()].includes(k)}
+function held(k){return Object.values(keys).includes(k)||[...fingers.values()].some(v=>Array.isArray(v)?v.includes(k):v===k)}
 function hit(e){
- let b=canvas.getBoundingClientRect(),x=(e.clientX-b.left)*480/b.width,y=(e.clientY-b.top)*270/b.height
- return buttons.find(a=>x>=a.x&&x<a.x+a.w&&y>=a.y&&y<a.y+a.h)?.k
+ const b=canvas.getBoundingClientRect(),x=(e.clientX-b.left)*480/b.width,y=(e.clientY-b.top)*270/b.height
+ const direct=buttons.find(a=>x>=a.x&&x<a.x+a.w&&y>=a.y&&y<a.y+a.h)
+ if(direct||e.pointerType!=='touch')return direct?.k
+ // Expand small menu targets into free space without stealing adjacent taps.
+ const margin=Math.min(10,9*480/b.width)
+ let closest=margin
+ let key
+ for(const a of buttons){
+   const dist=Math.hypot(Math.max(a.x-x,0,x-a.x-a.w),Math.max(a.y-y,0,y-a.y-a.h))
+   if(dist<closest){closest=dist;key=a.k}
+ }
+ return key
 }
 canvas.onpointerdown=e=>{
- e.preventDefault();canvas.setPointerCapture(e.pointerId);audio()
- let k=hit(e);if(!k)return
- fingers.set(e.pointerId,k);input(k)
+ e.preventDefault()
+ const k=hit(e)
+ if(k){audio();input(k)}
 }
 canvas.onpointermove=e=>{
+ if(e.pointerType==='touch')return
  hover=hit(e);canvas.style.cursor=hover?'pointer':'default'
- let last=fingers.get(e.pointerId)
- if((p?.water||p?.flying)&&['jump','down','vertical'].includes(last))fingers.set(e.pointerId,['jump','down'].includes(hover)?hover:'vertical')
- if(['left','right','neutral'].includes(last))fingers.set(e.pointerId,['left','right'].includes(hover)?hover:'neutral')
 }
-canvas.onpointercancel=canvas.onpointerup=canvas.onlostpointercapture=e=>fingers.delete(e.pointerId)
 onblur=()=>{keys={};fingers.clear();if(state==='play')change('paused')}
 let autoRun=false
 const activeSlot=readValue('chico.active')
@@ -165,7 +183,7 @@ function loseLife(){
  if(!lives){if(storedFlag()?.index===current)forgetFlag();change('over');return}
  spawn();say('TRY AGAIN!')
  // A held direction should not run Chico straight back into the hole.
- keys={};fingers.clear()
+ keys={};fingers.clear();updateControls()
 }
 function collect(a){
  a.taken=true;burst(a.x,a.y);tune(67,72,76,79)
@@ -305,31 +323,26 @@ function controls(){
  if(state==='play'){button('pause',444,9,27,26);r(452,16,4,11,cream);r(459,16,4,11,cream)}
  else button('help',444,9,27,26,'?')
 }
-function pad(){
- const swapX=(x,w)=>mirror?480-x-w:x
- const runX=swapX(p.water||p.flying?111:348,63)
- button('run',runX,215,63,45,'',autoRun)
- txt('RUN',runX+32,230,2,autoRun?ink:cream)
- if(autoRun)r(runX+16,248,32,3,ink)
- for(let [k,x,d] of [['left',mirror?59:9,-1],['right',mirror?9:59,1],['down',p.water||p.flying?360:111,0],['jump',417,0]]){
- let y=k==='jump'?205:215,w=k==='jump'?54:45
- x=swapX(x,w)
- c.globalAlpha=held(k)?1:.76;button(k,x,y,w,w,'',k==='jump');c.globalAlpha=1
- let a=x+(w>>1),b=y+(w>>1)-1
- if(d)poly(white,[a+d*9,b,a-d*5,b-9,a-d*5,b+9])
- else {let dir=k==='jump'?-1:1;poly(dir<0?ink:white,[a,b+dir*10,a-10,b-dir,a-4,b-dir,a-4,b-dir*9,a+4,b-dir*9,a+4,b-dir,a+10,b-dir])}
- }
-}
 function level(){
  const usePad=touch&&!externalPad
  c.save();if(usePad)c.translate(0,-31)
- if(current>=10)frontier(course,cam,time)
- else if(current>=7)skyline(current,cam,time)
+ // Keep Chico between the two thumb zones, including at spawn and the finish.
+ const viewX=usePad?Math.round(Math.max(p.x-315,Math.min(p.x-160,cam))):Math.round(cam)
+ const backgroundX=Math.max(0,viewX)
+ if(current>=10)frontier(course,backgroundX,time)
+ else if(current>=7)skyline(current,backgroundX,time)
  else if(current>=4){
-   if(!course.dive||cam<course.dive)harborSky(current,cam,time)
-   if(course.dive)seabed(cam,time,course.dive-cam)
- }else if(current)outdoors(current,cam,time);else room(cam)
- c.save();c.translate(-Math.round(cam),0)
+   if(!course.dive||backgroundX<course.dive)harborSky(current,backgroundX,time)
+   if(course.dive)seabed(backgroundX,time,course.dive-backgroundX)
+ }else if(current)outdoors(current,backgroundX,time);else room(backgroundX)
+ c.save();c.translate(-viewX,0)
+ if(usePad){
+   for(const x of [-180,course.length]){
+     r(x,226,180,44,ink)
+     r(x,228,180,4,'#69547a')
+     for(let j=0;j<180;j+=18)r(x+j,234,16,26,'#352947')
+   }
+ }
  for(let s of shelves)ledge(current===4?0:current>=5?1:current,...s)
  if(current>=10){skyFloor();harborProps();frontierProps()}
  else if(current>=7)skyFloor()
@@ -338,12 +351,12 @@ function level(){
  drawProps()
  sprintSign()
  for(let flag of flags){
-   r(flag-3,166,3,60,ink);r(flag,168,30,18,checkpoint>=flag?'#49ce7c':'#e1474b');txt(String(current+1),flag+15,171,2)
+   r(flag-3,166,3,60,ink);r(flag,168,30,18,checkpoint>=flag?'#49ce7c':'#e1474b');txt(String(current+1),flag+15,current===99?173:171,current===99?1:2)
  }
  let bob=Math.round(Math.sin(time*4)*2)
- for(let a of coins)if(!a.taken&&a.x>cam-6&&a.x<cam+486)biscuit(a.x,a.y+bob)
+ for(let a of coins)if(!a.taken&&a.x>viewX-6&&a.x<viewX+486)biscuit(a.x,a.y+bob)
  for(let a of items)if(!a.taken)pickup(a,bob)
- for(let a of robots)if(!a.dead&&a.x>cam-12&&a.x<cam+492)sprite(bot,palette,Math.round(a.x)-10,Math.round(a.y??209))
+ for(let a of robots)if(!a.dead&&a.x>viewX-12&&a.x<viewX+492)sprite(bot,palette,Math.round(a.x)-10,Math.round(a.y??209))
  let end=course.length-48
  let goal=course.dive||course.launch?146:199
  bone(end,goal+bob);sparkle(end-19,goal-16-bob);sparkle(end+18,goal+14+bob)
@@ -371,12 +384,14 @@ function level(){
  sprite(['.rr.rr.','rrrrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...'],palette,19,19)
  txt(String(lives),40,14,2);biscuit(68,21);txt(String(score).padStart(2,'0'),95,14,2)
  c.save()
- if(usePad)c.translate(p.water||p.flying?(mirror?-12:12):0,226)
+ if(usePad)c.translate(0,226)
  if(p.speed||p.star||p.magnet){
    if(usePad)c.translate(-115,-24)
+   else c.translate(-34,28)
    box(314,10,94,24,ink,'#625884','#19182f')
    txt((p.star?'INVINCIBLE ':p.magnet?'MAGNET ':'SPEED ')+Math.ceil((p.star||p.magnet||p.speed)/60)+'S',361,18,1,p.star?gold:'#68faff')
    if(usePad)c.translate(115,24)
+   else c.translate(34,-28)
  }
  if(!timer){
    box(162,10,156,23,'#272544','#625884','#19182f')
@@ -385,7 +400,7 @@ function level(){
  }
  if(timer){box(173,11,134,22,'#272544','#625884','#19182f');txt(notice,240,18,1,gold)}
  c.restore()
- if(state==='play'){controls();if(usePad)pad()}
+ if(state==='play')controls()
 }
 sky();roof();detective()
 logo('CHICO',142,36,8,8)
@@ -420,8 +435,9 @@ function caseMap(){
  button('home',5,7,46,28,'HOME')
  button('slots',53,7,57,28,'SLOT '+(slot+1))
  button('modes',397,7,78,28,modes[difficulty])
- txt(volumes[chapter()],252,7,2,gold)
- txt(chapterCount()+'/10 BONES   '+total()+'/30 TOTAL',252,28,1,white)
+ buttons.push({k:'library',x:116,y:2,w:235,h:38})
+ txt(volumes[chapter()],233,7,2,gold)
+ txt('BOOKS +   '+chapterCount()+'/10 BONES   '+total()+'/100 TOTAL',233,28,1,white)
  for(let i=chapter()*10;i<chapter()*10+10;i++){
    let x=6+i%5*94,y=i%10<5?44:141
    let active=i===current||hover==='pick'+i
@@ -430,14 +446,15 @@ function caseMap(){
    if(active)r(x+4,y+86,84,3,gold)
    c.save();c.beginPath();c.rect(x+6,y+7,80,35);c.clip()
    c.translate(x+6,y+7);c.scale(.33,.33);c.translate(-20,-83)
-   if(i>=10)frontier(cases[i],0,time)
+   if(i>=30)previewCourse(cases[i],i)
+   else if(i>=10)frontier(cases[i],0,time)
    else if(i>=7)skyline(i,0,time)
    else if(i===6)seabed(0,time,0)
    else if(i>=4)harborSky(i,0,time)
    else if(i)outdoors(i,0,time);else room(0)
    c.restore()
-   box(x+6,y+7,25,19,ink,'#625884','#19182f')
-   txt(String(i+1).padStart(2,'0'),x+18,y+13,1,gold)
+   box(x+6,y+7,30,19,ink,'#625884','#19182f')
+   txt(String(i+1).padStart(2,'0'),x+21,y+13,1,gold)
    if(progress[i]?.won){
      c.save();c.translate(x+70,y+17);c.scale(.63,.63);bone(0,0);c.restore()
    }
@@ -453,11 +470,12 @@ function caseMap(){
    button('resume',113,237,254,30,(touch?'':'C - ')+'RESUME '+(run.index+1)+' / '+modes[run.mode],true)
    return
  }
- txt('BOOK '+(chapter()+1)+' OF 3',240,239,1,gold)
+ txt('BOOK '+(chapter()+1)+' OF '+volumes.length+'   B FOR BOOKS',240,239,1,gold)
  txt(!canSave?'STORAGE UNAVAILABLE':touch?'TAP A CASE TO PLAY':'S SAVES   D DIFFICULTY   ENTER PLAY',240,254,1,cream)
 }
 function draw(){
  buttons=[]
+ if(state==='library')return library()
  if(state==='map')return caseMap()
  if(['slots','modes','erase'].includes(state))return profileScreen()
  if(state==='ending')return chapter()?sequelEnding():ending()
@@ -468,7 +486,7 @@ function draw(){
  case 'help':panel('DETECTIVE GUIDE',[touch?'TAP LEFT OR RIGHT TO RUN. HOLD UP TO JUMP.':'LEFT AND RIGHT RUN. UP OR SPACE JUMPS.','HOLD FOR A HIGH JUMP. DOWN DROPS OFF PLATFORMS.','LAND ON ROBOTS. FIND A MAGNIFIER FOR A CLUE.',touch?'TAP RUN TO TOGGLE SPRINT. JUMP THE GAP!':'HOLD SHIFT TO SPRINT. JUMP THE GAP!',touch?'TAP PAUSE TO TAKE A BREAK.':'ESC PAUSES. M TURNS SOUND ON OR OFF.'],'BACK');break
  case 'paused':panel('CASE PAUSED',[name,progress[current]?.clue?course.clue:'FIND THE GOLD MAGNIFIER FOR A CLUE.',p.water||p.flying?'HOLD UP TO RISE OR DOWN TO DIVE.':touch?'TAP RUN TO TOGGLE SPRINT.':'HOLD SHIFT TO SPRINT.','',checkpoint?'RESUME FROM YOUR SAVED FLAG ON THE MAP.':'REACH A FLAG TO SAVE THIS RUN.'],'RESUME');break
  case 'over':panel('TRY AGAIN!',['THE CATCHERS GOT YOU THIS TIME.','','HOLD JUMP TO REACH THE HIGH PLATFORMS.','FOLLOW THE BISCUITS OVER THE GAP!'],'RETRY');break
- case 'won':panel('MOONBONE FOUND!',[chapterCount()+' OF 10 BONES IN THIS BOOK','BISCUITS '+score+'/'+coins.length+'    ROBOTS '+stomps+'/'+robots.length,progress[current]?.clue?'CLUE - '+course.clue:'OPTIONAL CLUE STILL HIDDEN',course.exit,chapterCount()===10?'ALL TEN BONES FOUND!':current%10===9?'FIND THE OTHER BONES IN THIS BOOK.':''],chapterCount()===10?['FIX CLOCK','STOP TRAIN','LIGHT UP'][chapter()]:current%10===9?'CASE MAP':'NEXT CASE');break
+ case 'won':panel('MOONBONE FOUND!',[chapterCount()+' OF 10 BONES IN THIS BOOK','BISCUITS '+score+'/'+coins.length+'    ROBOTS '+stomps+'/'+robots.length,progress[current]?.clue?'CLUE - '+course.clue:'OPTIONAL CLUE STILL HIDDEN',course.exit,chapterCount()===10?'ALL TEN BONES FOUND!':current%10===9?'FIND THE OTHER BONES IN THIS BOOK.':''],chapterCount()===10?['FIX CLOCK','STOP TRAIN','LIGHT UP',...books.map(b=>b[2])][chapter()]:current%10===9?'CASE MAP':'NEXT CASE');break
  }
 }
 let last=0,acc=0

@@ -5,7 +5,7 @@ const modeInfo=[
  ['WIDER GAPS AND EXTRA PATROLS.','HOLD JUMP FOR THE FULL DISTANCE.'],
  ['DENSE PATROLS. JUMP AT THE VERY EDGE.','RED SPRINT SIGNS NEED RUN OR SHIFT.']
 ]
-const volumes=['MISSING MOONBONE','STAR RAIL','AURORA RESCUE']
+const volumes=['MISSING MOONBONE','STAR RAIL','AURORA RESCUE',...books.map(b=>b[0])]
 const chapter=()=>Math.floor(current/10)
 const chapterCount=()=>cases.slice(chapter()*10,chapter()*10+10).filter((_,i)=>progress[chapter()*10+i]?.won).length
 const slotKey=i=>i===0?'chico.moonbones.v1':'chico.slot.'+(i+1)
@@ -60,6 +60,18 @@ function clearSlot(){
 }
 function profileInput(k){
  const start=k==='jump'||k==='start'
+ if(state==='library'){
+   if(k==='back'||k==='pause')change('map')
+   else if(k==='left'||k==='right')cursor=(cursor+(k==='left'?9:1))%10
+   else if(k==='down'||k==='row')cursor=(cursor+5)%10
+   else if(start||k.startsWith('book')){
+     const n=start?cursor:Number(k.slice(4))
+     current=n*10
+     for(let i=current;i<n*10+10;i++)if(!progress[i]?.won){current=i;break}
+     change('map')
+   }
+   return true
+ }
  if(state==='erase'){
    if(k==='confirm'){clearSlot();change('map');tune(60,64,67)}
    else if(k==='pause'||k==='back'||start)change('slots')
@@ -80,11 +92,12 @@ function profileInput(k){
    return true
  }
  if(state!=='map'&&state!=='title')return false
+ if(k==='library'){cursor=chapter();change('library');return true}
  if(k==='resume'){resumeFlag();return true}
  if(k==='slots'){cursor=slot;change('slots');return true}
  if(k==='modes'){cursor=difficulty;change('modes');return true}
  if(state==='map'&&['prev','next'].includes(k)){
-   const first=(chapter()+(k==='next'?1:2))%3*10
+   const first=(chapter()+(k==='next'?1:volumes.length-1))%volumes.length*10
    current=first
    for(let j=first;j<first+10;j++)if(!progress[j]?.won){current=j;break}
    tone(69);return true
@@ -97,7 +110,7 @@ function profileScreen(){
    box(53,44,374,182,'#34203f','#df7e82',ink)
    txt('START OVER?',240,67,2,gold)
    txt('ERASE ALL PROGRESS IN SLOT '+(slot+1)+'?',240,104)
-   txt('ALL 30 CASES WILL RESET. THIS CANNOT BE UNDONE.',240,123)
+   txt('ALL 100 CASES WILL RESET. THIS CANNOT BE UNDONE.',240,123)
    txt('YOUR OTHER TWO SLOTS WILL STAY SAFE.',240,141)
    button('back',77,166,144,36,'CANCEL',true)
    button('confirm',236,166,168,36,(touch?'':'Y - ')+'ERASE SLOT '+(slot+1))
@@ -115,7 +128,7 @@ function profileScreen(){
    txt(slots?'SLOT '+(i+1):modes[i],x+61,y+14,2,active?gold:white)
    if(slots){
      const data=Object.values(readSlot(i))
-     txt(data.filter(a=>a.won).length+'/30 BONES   '+data.filter(a=>a.clue).length+'/30 CLUES',x+239,y+10)
+     txt(data.filter(a=>a.won).length+'/100 BONES   '+data.filter(a=>a.clue).length+'/100 CLUES',x+239,y+10)
      txt(modes[readMode(i)]+(i===slot?'   /   ACTIVE':''),x+239,y+24,1,'#97fbb3')
    }else{
      txt(modeInfo[i][0],x+246,y+10)

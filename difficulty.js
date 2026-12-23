@@ -14,7 +14,7 @@ function tuneCourse(base,mode){
  c.flags=(base.flags||[base.flag]).map(shift)
  for(const k of ['length','launch','dive','chief'])if(c[k])c[k]=shift(c[k])
  for(const k of ['springs','jets','trail','wind','rotors','gears','bats','pulse'])if(c[k])c[k]=c[k].map(shift)
- for(const k of ['platforms','lifts','swimmers','gulls','puffers','loot','reefs','lanes','fruit','carts','ice','currents','patrols']){
+ for(const k of ['tricks','platforms','lifts','swimmers','gulls','puffers','loot','reefs','lanes','fruit','carts','ice','currents','patrols']){
    for(const row of c[k]||[]){
      row[0]=shift(row[0])
      if(['fruit','carts','ice','currents','patrols'].includes(k))row[1]=shift(row[1])

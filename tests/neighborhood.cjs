@@ -2,7 +2,7 @@
 const fs = require('node:fs')
 const vm = require('node:vm')
 const assert = require('node:assert/strict')
-const source = ['cases.js','harbor.js','sky.js','adventures.js','profiles.js','difficulty.js','game.js'].map(file => fs.readFileSync(file,'utf8')).join('\n')
+const source = ['cases.js','harbor.js','sky.js','adventures.js','campaign.js','profiles.js','difficulty.js','game.js'].map(file => fs.readFileSync(file,'utf8')).join('\n')
 const store = new Map()
 function session(test) {
   const localStorage = {
@@ -21,7 +21,7 @@ function session(test) {
 session(function playtest(){
   input('start')
   assert.equal(state,'map')
-  for (let i=0;i<30;i++) {
+  for (let i=0;i<cases.length;i++) {
     input('pick'+i)
     assert.equal(state,'intro')
     input('start')
@@ -69,7 +69,8 @@ session(function playtest(){
       assert(items.find(a=>a.x===x&&a.kind===kind).taken)
     }
     // Traverse the entire level from spawn with movement and jump inputs only.
-    for(const distance of i<4?[45,80,100]:[({6:30,7:74,8:30,9:98,21:56,25:122,26:110,28:86})[i]||33]){
+    const newer={34:56,35:56,39:56,49:56,54:56,57:56,60:56,73:56,76:56,78:56,82:56,87:78,88:78,94:56,100:56,48:110,90:78,99:78}
+    for(const distance of i<4?[45,80,100]:[({6:30,7:74,8:30,9:98,21:56,25:122,26:110,28:86})[i]||newer[i+1]||33]){
       reset()
       for(let tick=0;tick<3000&&state==='play';tick++){
         keys.r='right'
@@ -126,8 +127,8 @@ session(function playtest(){
   }
 })
 session(function reload(){
-  assert.equal(total(),30)
-  for(let i=0;i<30;i++){
+  assert.equal(total(),100)
+  for(let i=0;i<cases.length;i++){
     assert(progress[i].clue)
     assert(progress[i].best>0)
   }

@@ -57,6 +57,13 @@ Single player. Left and right move, Up or Space jumps, Down drops through shelve
 
 ## Release candidate
 
-The game now includes three independent books, each with ten cases. Book 2 follows the runaway Star Rail. Book 3 restores the northern rescue beacons. The original cases and saves remain in the first book. All 30 cases can be replayed individually.
+The game now includes ten independent books, each with ten cases. Book 2 follows the runaway Star Rail. Book 3 restores the northern rescue beacons. The original cases and saves remain in the first book. All 100 cases can be replayed individually.
 
-Run `node tests/neighborhood.cjs` from the project directory for progression, gap, movement, slot isolation, reset and resume checks. Normal-mode runs cover all 30 cases. The other settings have automated gap and enemy-count checks. Physical tablet checks, playtesting with ages 8–12 and store submission remain outside the verified build.
+Run `node tests/neighborhood.cjs` from the project directory for progression, gap, movement, slot isolation, reset and resume checks. Normal-mode runs cover all 100 cases. The other settings have automated gap and enemy-count checks. Physical tablet checks, playtesting with ages 8–12 and store submission remain outside the verified build.
+
+
+## Mobile and campaign expansion
+
+Books 4–10 add 70 cases built from new and existing route sections. The new obstacles and movement features include lanterns, bees, meteor strikes, conveyors and drums. Use the map heading to navigate directly to a book. Each book has an independent completion screen. Slot progress and saved flags retain their original case numbers.
+
+Test both thumb layouts in landscape and portrait. Check held directions, diagonal movement, sliding between arrows, simultaneous jumping and steering, interruption, rotation and entering and leaving fullscreen. See PLAY.md for the controls and book list.
