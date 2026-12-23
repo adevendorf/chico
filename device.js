@@ -2,7 +2,19 @@ const deck=document.querySelector('#deck')
 const stage=document.querySelector('#stage')
 const keysOnDeck=[...deck.querySelectorAll('button')]
 const contacts=new Map()
+let fittedWidth=0
 function fitScreen(){
+ // A moving browser toolbar should not rescale the stage or the thumb targets.
+ // Remeasure the small viewport when the tablet rotates or changes window width.
+ if(touch){
+   const width=document.documentElement.clientWidth
+   if(width===fittedWidth)return
+   fittedWidth=width
+   document.body.style.height=''
+   const height=document.body.clientHeight+'px'
+   document.body.style.height=height
+   document.body.style.setProperty('--game-height',height)
+ }
  const style=getComputedStyle(document.body)
  const width=document.body.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)
  const height=document.body.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)
@@ -77,6 +89,17 @@ deck.onpointerdown=e=>{
 deck.onpointermove=slide
 deck.onlostpointercapture=deck.onpointerup=deck.onpointercancel=release
 deck.oncontextmenu=e=>e.preventDefault()
+// The game handles input through Pointer Events. Cancel the browser's
+// competing pinch and double-tap gestures, including WebKit gesture events.
+if(touch){
+ const preventZoom=e=>{if(e.cancelable)e.preventDefault()}
+ for(const type of ['gesturestart','gesturechange','gestureend','touchstart','dblclick']){
+   document.addEventListener(type,preventZoom,{passive:false,capture:true})
+ }
+ document.addEventListener('touchmove',e=>{
+   if(e.touches.length>1)preventZoom(e)
+ },{passive:false,capture:true})
+}
 document.body.classList.toggle('touch',touch)
 fitScreen()
 syncDevice()
