@@ -1,6 +1,6 @@
 # Chico and the Missing Moonbone
 
-Open index.html to play. Select **Case Map**, then choose a case. **Prev** and **Next** switch books. Tap the book title or press **B** on the map to jump directly to any of the ten books. All cases are open for playtesting. Complete any book's ten cases in any order to see its ending.
+Open index.html to play. Select **Case Map**, then choose a case. **Prev** and **Next** switch books. Tap the book title or press **B** on the map to jump directly to any of the 20 books. All cases are open for playtesting. Complete any book's ten cases in any order to see its ending.
 
 | Book | Cases | Mystery |
 |---|---|---|
@@ -14,6 +14,16 @@ Open index.html to play. Select **Case Map**, then choose a case. **Prev** and *
 | Volcano Vault | 71–80 | Start the cooling pumps. |
 | Orbit Express | 81–90 | Fix the runaway satellite. |
 | Moonbone Legend | 91–100 | Restore the rescue stations and reach Century Tower. |
+| Clockwork Bay | 101–110 | Fix the tide clock. |
+| Jelly Jungle | 111–120 | Rescue the tree pups. |
+| Lantern Lake | 121–130 | Recover the festival lights. |
+| Frost Peaks | 131–140 | Unbury the ski lodge. |
+| Dino Dig | 141–150 | Recover the museum skeletons. |
+| Neon Arcade | 151–160 | Rescue the high scores. |
+| Storm Post | 161–170 | Track down the missing mail. |
+| Toy Factory | 171–180 | Free the toymakers. |
+| Crystal Caves | 181–190 | Restore the colors of the crystals. |
+| Lunar Capital | 191–200 | Power the moon with the last ten bones. |
 
 ## Controls
 
@@ -24,6 +34,9 @@ Open index.html to play. Select **Case Map**, then choose a case. **Prev** and *
 | Sprint | Hold Shift | Tap RUN to toggle |
 | Drop through platforms | Down | Down on the cross |
 | Swim and fly | Up and Down | Up and Down on the cross |
+| Enter a red doghouse | Down at the door | Down on the cross |
+| Paw Shop | T on the title or map, arrows and Enter | Shop, then Buy |
+| Use rocket pack or call pals | X | Jet or Pals |
 | Pause | Escape or P | Pause icon |
 | Sound | M | Speaker icon |
 | Choose a case | Arrows and Enter | Tap a card |
@@ -34,6 +47,26 @@ Open index.html to play. Select **Case Map**, then choose a case. **Prev** and *
 Hold jump for height. Land on robots from above. Hold jump in blue updrafts to glide, then release to land. Chico slowly sinks in water unless you hold Up. The red-tipped spinning lights, bats, puffers and electric rails are hazards. Watch for red flashes and use the higher paths.
 
 Slide one thumb around the cross to change direction or hold diagonally. Use the other thumb for JUMP or tap RUN to toggle sprinting. Rotation pauses play. To switch hands, pause and tap the jump-side button to swap hands. Rotate to landscape for the largest game view. In portrait, buttons move below the game.
+
+## Towers and treasure
+
+On the map, open the book title, choose **101–200**, then try **Clockwork Bay**. In a Tower case, the road leads straight to a wall of staggered platforms. Climb from the first flag, cross the glowing beacon at the top, then descend to the next flag. Tap Down to drop through each ledge. Sparkling biscuits on the way down are worth five coins.
+
+Look for a red doghouse in Case 1. Press Down at the door to enter a vault with 88 double coins worth up to 176 coins. Leave through the bottom right door to rejoin the case farther ahead. You can enter once per run. Each regular biscuit adds one coin to the active slot.
+
+## Paw Shop
+
+Each upgrade stays in its slot until you erase that slot. Select an owned item to take it off or equip it again for free.
+
+| Gear | Coins | Effect |
+|---|---:|---|
+| Puppy Boots | 85 | Run and sprint 15% faster. |
+| Big Bone | 135 | Grow bigger and block one hit per life. |
+| Extra Life | 175 | Start every case with one more life. |
+| Rocket Pack | 270 | Fly briefly on ground routes. Steer with the arrows and land to recharge. |
+| Puppy Pals | 325 | Call six pups for two hits once per boss encounter. |
+
+Bosses take four hits on Easy, five on Normal, six on Hard and seven on Extreme. Jump on the red switch. Wait until it turns red again before the next stomp.
 
 ## Saves and starting over
 
@@ -49,7 +82,7 @@ Choose a difficulty on the map before starting a case. Easy gives five lives, sh
 
 ## Tablet and offline use
 
-Keep the game files together. Direct file play uses local assets. For the installable version, serve the folder as a static site over HTTPS, open it while online and use the browser's install or home screen option. Allow the first load to finish before going offline. Localhost also works for development. A local file URL does not install the service worker.
+Keep the game files together, including the music folder. Direct file play uses local assets. For the installable version, serve the folder as a static site over HTTPS, open it while online and use the browser's install or home screen option. Allow the first load to finish before going offline. Localhost also works for development. A local file URL does not install the service worker.
 
 Progress uses browser storage. A different browser, device, installed app or site address can have separate saves. Clearing site data can erase them.
 

@@ -15,7 +15,7 @@ const manifest = worker.replace(/^const release = .*$/m, 'const release = VERSIO
   .replace(/^const scripts = .*$/m, 'const scripts = ' + JSON.stringify(scripts))
 if (!scripts.length || !manifest.includes('const release = VERSION')) throw Error('Missing release markers')
 const hash = createHash('sha256').update(template).update(manifest)
-for (const name of [...scripts, 'chico.webmanifest', 'chico-192.png', 'chico-512.png']) {
+for (const name of [...scripts, ...Array.from({length:6},(_,i)=>'music/case'+i+'.wav'), 'chico.webmanifest', 'chico-192.png', 'chico-512.png']) {
   hash.update(name).update(read(name))
 }
 const id = hash.digest('hex').slice(0, 12)

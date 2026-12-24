@@ -1,5 +1,35 @@
 // Shift whole landing zones with their actors, keeping takeoff runways intact.
+const tuned=new WeakMap()
 function tuneCourse(base,mode){
+ if(!tuned.has(base))tuned.set(base,[])
+ return tuned.get(base)[mode]??=buildCourse(base,mode)
+}
+function shiftActors(c,shift){
+ for(const k of ['length','launch','dive','chief'])if(c[k])c[k]=shift(c[k])
+ for(const k of ['springs','jets','trail','wind','rotors','gears','bats','pulse'])if(c[k])c[k]=c[k].map(shift)
+ for(const k of ['tricks','sentries','platforms','lifts','swimmers','gulls','puffers','loot','reefs','lanes','fruit','carts','ice','currents','patrols']){
+   for(const row of c[k]||[]){
+     row[0]=shift(row[0])
+     if(['fruit','carts','ice','currents','patrols'].includes(k))row[1]=shift(row[1])
+     if(k==='patrols')row[2]=shift(row[2])
+   }
+ }
+}
+// Insert the climb after tuning so gap widths and patrol clearances are
+// unchanged. Keep both a foothill checkpoint and the original takeoff flag.
+function buildCourse(base,mode){
+ const courseData=tuneGaps(base,mode)
+ if(!base.tower)return courseData
+ const c=JSON.parse(JSON.stringify(courseData))
+ const start=c.climbStart=c.flags[c.tower]
+ const shift=x=>x>=start?x+624:x
+ c.flags=c.flags.map(shift)
+ c.flags.splice(c.tower,0,start)
+ c.gaps=c.gaps.map(([a,b])=>[shift(a),shift(b)])
+ shiftActors(c,shift)
+ return c
+}
+function tuneGaps(base,mode){
  if(mode===1)return base
  const c=JSON.parse(JSON.stringify(base))
  const original=base.gaps||[base.gap]
@@ -12,15 +42,7 @@ function tuneCourse(base,mode){
  }
  c.gaps=original.map(([a],i)=>[shift(a),shift(a)+widths[i]])
  c.flags=(base.flags||[base.flag]).map(shift)
- for(const k of ['length','launch','dive','chief'])if(c[k])c[k]=shift(c[k])
- for(const k of ['springs','jets','trail','wind','rotors','gears','bats','pulse'])if(c[k])c[k]=c[k].map(shift)
- for(const k of ['tricks','platforms','lifts','swimmers','gulls','puffers','loot','reefs','lanes','fruit','carts','ice','currents','patrols']){
-   for(const row of c[k]||[]){
-     row[0]=shift(row[0])
-     if(['fruit','carts','ice','currents','patrols'].includes(k))row[1]=shift(row[1])
-     if(k==='patrols')row[2]=shift(row[2])
-   }
- }
+ shiftActors(c,shift)
  if(mode===0){
    for(let k of ['patrols','fruit','gulls','swimmers','puffers','bats','pulse','gears','rotors'])if(c[k])c[k]=c[k].filter((_,i)=>i%2===0)
    for(const gate of c.reefs||[])gate[2]+=8

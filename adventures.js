@@ -112,12 +112,8 @@ function adventure(index){
    data[air?'lanes':'reefs']=gates
    data.length=gates.at(-1)[0]+280
  }
- const hint=mode==='boss'?'STOMP THE GUARD THREE TIMES TO FREE THE BONE.':air?'FLY WITH UP AND DOWN. AVOID BALLOONS.':sea?'HOLD UP TO SWIM. RELEASE TO SINK.':tips[warnings[1]]
+ const hint=mode==='boss'?'STOMP THE BIG RED SWITCH TO FREE THE BONE.':air?'FLY WITH UP AND DOWN. AVOID BALLOONS.':sea?'HOLD UP TO SWIM. RELEASE TO SINK.':tips[warnings[1]]
  data.intro=[opening,'',tips[warnings[0]],hint,'LOOK FOR THE GOLD MAGNIFIER!']
- const scale=hard?[0,2,3,5,7,8,10,12]:[0,2,4,5,7,9,11,12]
- const root=60+(index*5)%12
- data.melody=Array.from({length:32},(_,j)=>j%8===7||((j+index)%11===0)?0:root+scale[(j*(index%3+1)+Math.floor(j/4)*3+index)%8])
- data.bass=Array.from({length:16},(_,j)=>root-24+scale[([0,3,5,4][Math.floor(j/4)]+(j%2?4:0))%8])
  return data
 }
 cases.push(...chapters.map((_,i)=>adventure(i)))
@@ -243,6 +239,6 @@ function sequelEnding(){
  r(0,183,480,87,ink)
  txt(rail?'TRAIN RESCUED!':'RESCUE COMPLETE!',240,193,2,gold)
  txt(rail?'TEN POWER BONES STOP THE STAR RAIL IN TIME.':'ALL TEN BEACONS SHINE. THE SCOUTS ARE HOME!',240,214)
- txt(rail?'A LETTER FROM THE NORTH IS WAITING FOR CHICO.':total()===cases.length?'100 MOONBONES FOUND! MASTER DETECTIVE!':'CHICO EARNS THE NORTHERN RESCUE BADGE.',240,229,1,'#95fbb4')
+ txt(rail?'A LETTER FROM THE NORTH IS WAITING FOR CHICO.':total()===cases.length?'200 MOONBONES FOUND! MASTER DETECTIVE!':'CHICO EARNS THE NORTHERN RESCUE BADGE.',240,229,1,'#95fbb4')
  button('map',182,241,116,26,'CASE MAP')
 }

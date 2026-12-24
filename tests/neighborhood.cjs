@@ -2,8 +2,25 @@
 const fs = require('node:fs')
 const vm = require('node:vm')
 const assert = require('node:assert/strict')
-const source = ['cases.js','harbor.js','sky.js','adventures.js','campaign.js','profiles.js','difficulty.js','game.js'].map(file => fs.readFileSync(file,'utf8')).join('\n')
+const source = ['cases.js','harbor.js','sky.js','adventures.js','campaign.js','profiles.js','difficulty.js','extras.js','game.js'].map(file => fs.readFileSync(file,'utf8')).join('\n')
 const store = new Map()
+function steerTower(target){
+  keys.run='sprint'
+  if(p.x>=tower.mid||p.y===tower.top){
+    keys.r='right'
+    keys.j=null
+    if(p.ground&&p.y>tower.top&&p.y<226)input('down')
+  }else{
+    if(p.ground){
+      const next=tower.up.find(a=>a.y<p.y)
+      target=next.x
+      if(Math.abs(p.x-target)<95&&(Math.abs(p.vx)<1||(target-p.x)*p.vx>0))input('jump')
+    }
+    keys.r=target===undefined||Math.abs(target-p.x)<10?null:target>p.x?'right':'left'
+    keys.j='jump'
+  }
+  return target
+}
 function session(test) {
   const localStorage = {
     setItem(key,value) { store.set(key,value) },
@@ -15,7 +32,7 @@ function session(test) {
     document:{createElement:()=>({getContext:()=>({drawImage(){}})})},
     requestAnimationFrame(){}
   }
-  vm.runInNewContext(source+'\n;('+test.toString()+')()',context)
+  vm.runInNewContext(source+'\n'+steerTower.toString()+'\n;('+test.toString()+')()',context)
 }
 
 session(function playtest(){
@@ -69,10 +86,17 @@ session(function playtest(){
       assert(items.find(a=>a.x===x&&a.kind===kind).taken)
     }
     // Traverse the entire level from spawn with movement and jump inputs only.
-    const newer={34:56,35:56,39:56,49:56,54:56,57:56,60:56,73:56,76:56,78:56,82:56,87:78,88:78,94:56,100:56,48:110,90:78,99:78}
+    const newer={34:56,35:56,39:56,49:56,54:56,57:56,60:56,73:56,76:56,78:56,82:56,87:78,88:78,94:56,100:56,48:110,90:78,99:78,
+      101:56,102:56,105:56,106:56,119:78,122:56,124:78,126:56,132:110,133:56,136:78,139:56,147:56,149:78,150:56,152:56,156:56,161:110,163:78,170:98,171:56,187:30,189:56,190:56,192:140,195:86,197:86,199:98}
     for(const distance of i<4?[45,80,100]:[({6:30,7:74,8:30,9:98,21:56,25:122,26:110,28:86})[i]||newer[i+1]||33]){
       reset()
-      for(let tick=0;tick<3000&&state==='play';tick++){
+      let target
+      for(let tick=0;tick<6000&&state==='play';tick++){
+        if(tower&&p.x>=tower.start&&p.x<tower.end){
+          target=steerTower(target)
+          step()
+          continue
+        }
         keys.r='right'
         if(i>=4)keys.run='sprint'
         if(p.flying){
@@ -127,7 +151,7 @@ session(function playtest(){
   }
 })
 session(function reload(){
-  assert.equal(total(),100)
+  assert.equal(total(),200)
   for(let i=0;i<cases.length;i++){
     assert(progress[i].clue)
     assert(progress[i].best>0)
@@ -312,4 +336,105 @@ session(function restoreCheckpoint(){
  input('pause');input('map');input('slots');input('erase');input('confirm')
  assert.equal(storedFlag(),null)
  console.log('Checkpoint resume and reset passed')
+})
+
+store.clear()
+session(function shopAndSecrets(){
+ assert.equal(cases.length,200)
+ assert.equal(cases.filter(a=>a.tower).length,60)
+ input('library');input('flip');input('book19')
+ assert.equal(current,190)
+ input('shop');input('buy0')
+ assert.equal(wallet.coins,0)
+ assert(!equipped('boots'))
+ input('back')
+ current=0;reset()
+ p.x=house;input('down')
+ assert(trip.vault)
+ assert.equal(trip.loot.length,88)
+ keys.r='right'
+ for(let i=0;i<180&&trip;i++)step()
+ assert(!trip&&p.x>house&&p.x<gaps[0][0])
+ assert(wallet.coins>=36&&vaultUsed)
+ p.x=house;input('down');assert(!trip)
+ input('pause');input('map');input('shop')
+ earn(1000-wallet.coins)
+ for(let i=0;i<goods.length;i++)input('buy'+i)
+ assert.equal(wallet.coins,10)
+ input('buy0');assert(!equipped('boots'))
+ input('buy0');assert(equipped('boots'))
+ input('back')
+ current=9;reset()
+ assert.equal(lives,4)
+ assert(p.big&&pace()>2.55)
+ p.safe=0;hitPlayer();assert(!p.big&&lives===4)
+ input('ability')
+ for(let i=0;i<8;i++)step()
+ assert(p.jet&&p.y<210)
+ input('ability')
+ for(let i=0;i<30;i++)step()
+ assert(p.ground&&p.fuel===85)
+ p.x=course.chief;input('ability')
+ for(let i=0;i<105;i++)step()
+ assert.equal(chief.hp,chief.max-2)
+ assert(chief.called&&!ability())
+ console.log('Vault, gear and swarm passed')
+})
+session(function walletRestore(){
+ assert.equal(wallet.coins,10)
+ assert(equipped('rocket'))
+ selectSlot(1);assert.equal(wallet.coins,0);assert(!equipped('rocket'))
+ selectSlot(0);clearSlot();assert.equal(wallet.coins,0);assert(!equipped('rocket'))
+ let doors=0
+ for(current=0;current<cases.length;current++){
+   reset()
+   if(house){
+     doors++
+     p.x=house;input('down')
+     assert(trip.back>house&&trip.back<gaps.at(-1)[0])
+     endTrip()
+   }
+   if(course.tower){
+     p.x=tower.start-3;keys.r='right'
+     for(let i=0;i<6;i++)step()
+     assert(!trip&&p.x>=tower.start&&p.x<tower.start+20)
+     resumeFlag()
+     assert(!towerDone&&checkpoint===tower.start)
+     p.x=tower.end;step();resumeFlag()
+     assert(checkpoint===tower.end)
+   }
+ }
+ console.log('Slot wallets, towers and',doors,'doghouse shortcuts passed')
+})
+
+session(function climbChecks(){
+ let climbs=0
+ for(current=100;current<200;current++)if(cases[current].tower){
+   for(difficulty=0;difficulty<4;difficulty++){
+     reset()
+     checkpoint=tower.start;spawn()
+     let target
+     for(let i=0;i<950&&!towerDone;i++){
+       const x=p.x
+       target=steerTower(target)
+       step()
+       assert(!trip&&Math.abs(x-p.x)<5)
+     }
+     assert(towerDone&&camY<0,'Beacon '+[current+1,difficulty,p.x,p.y])
+     climbs++
+   }
+ }
+ console.log('All',climbs,'tower climbs passed')
+})
+
+session(function legacyTowerSave(){
+ current=100;reset()
+ checkpoint=tower.end;towerDone=true;saveFlag()
+ const legacy=storedFlag()
+ delete legacy.inline
+ legacy.checkpoint=tower.start
+ writeValue(slotKey(slot)+'.flag',legacy)
+ resumeFlag()
+ assert(towerDone&&p.x===tower.end)
+ console.log('Legacy takeoff checkpoint restored beyond the climb')
 })

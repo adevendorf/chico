@@ -45,7 +45,7 @@ Phase 5 and the two additional adventures are available for playtesting. Underwa
 |---|---:|---|
 | Lantern Lighthouse | 4,220 | Hold jump in blue wind, glide over the five gaps and release to land. Dodge the red tips of rotating beams. |
 | Cloud Patrol | 4,540 | Cross both launch gaps and steer with Up and Down. Fly between balloons and try the eight-second biscuit magnet. |
-| The Moon Clock | 4,820 | Cross the gear works and land on the Chief Catcher three times. Each stomp turns off one red light. |
+| The Moon Clock | 4,820 | Cross the gear works and land on the Chief Catcher until the switch shuts off. Each stomp turns off one red light. |
 
 The map opens every case for testing. Winning the last case first leaves the other Moonbones available. Collect all ten in any order and choose Fix Clock to see the ending. The first ending is preserved as Book 1. See PLAY.md for the added books, difficulty, save slots and offline setup.
 
@@ -57,9 +57,9 @@ Single player. Left and right move, Up or Space jumps, Down drops through shelve
 
 ## Release candidate
 
-The game now includes ten independent books, each with ten cases. Book 2 follows the runaway Star Rail. Book 3 restores the northern rescue beacons. The original cases and saves remain in the first book. All 100 cases can be replayed individually.
+The game now includes 20 independent books, each with ten cases. Book 2 follows the runaway Star Rail. Book 3 restores the northern rescue beacons. The original cases and saves remain in the first book. All 200 cases can be replayed individually.
 
-Run `node tests/neighborhood.cjs` from the project directory for progression, gap, movement, slot isolation, reset and resume checks. Normal-mode runs cover all 100 cases. The other settings have automated gap and enemy-count checks. Physical tablet checks, playtesting with ages 8–12 and store submission remain outside the verified build.
+Run `node tests/neighborhood.cjs` from the project directory for progression, gap, movement, slot isolation, reset and resume checks. Normal-mode runs cover all 200 cases. The other settings have automated gap and enemy-count checks. Physical tablet checks, playtesting with ages 8–12 and store submission remain outside the verified build.
 
 
 ## Mobile and campaign expansion
@@ -67,3 +67,8 @@ Run `node tests/neighborhood.cjs` from the project directory for progression, ga
 Books 4–10 add 70 cases built from new and existing route sections. The new obstacles and movement features include lanterns, bees, meteor strikes, conveyors and drums. Use the map heading to navigate directly to a book. Each book has an independent completion screen. Slot progress and saved flags retain their original case numbers.
 
 Test both thumb layouts in landscape and portrait. Check held directions, diagonal movement, sliding between arrows, simultaneous jumping and steering, interruption and rotation. See PLAY.md for the controls and book list.
+
+
+## Books 11–20
+
+Cases 101–200 introduce ten more mysteries, 60 tower crossings and ten new bosses. The Paw Shop saves equipment per slot. Across both halves of the campaign, 81 red doghouses lead to bonus vaults. Six 24-second music cues were edited from an original Sound recording, with short fades for transitions. The service worker includes the WAV files in each offline release.

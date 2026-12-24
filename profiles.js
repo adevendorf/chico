@@ -38,6 +38,7 @@ function setMode(level){
 }
 function selectSlot(i){
  slot=i
+ loadWallet()
  progress=readSlot(i)
  difficulty=readMode(i)
  writeValue('chico.active',i)
@@ -53,6 +54,7 @@ function save(){
  writeValue(slotKey(slot),progress)
 }
 function clearSlot(){
+ wallet={coins:0};storeWallet()
  forgetFlag()
  progress=memory[slot]={}
  writeValue(slotKey(slot),progress)
@@ -62,8 +64,9 @@ function profileInput(k){
  const start=k==='jump'||k==='start'
  if(state==='library'){
    if(k==='back'||k==='pause')change('map')
-   else if(k==='left'||k==='right')cursor=(cursor+(k==='left'?9:1))%10
-   else if(k==='down'||k==='row')cursor=(cursor+5)%10
+   else if(['flip','prev','next'].includes(k))cursor=(cursor+10)%volumes.length
+   else if(k==='left'||k==='right')cursor=(cursor+(k==='left'?volumes.length-1:1))%volumes.length
+   else if(k==='down'||k==='row')cursor=(cursor+(k==='row'?volumes.length-5:5))%volumes.length
    else if(start||k.startsWith('book')){
      const n=start?cursor:Number(k.slice(4))
      current=n*10
@@ -128,7 +131,7 @@ function profileScreen(){
    txt(slots?'SLOT '+(i+1):modes[i],x+61,y+14,2,active?gold:white)
    if(slots){
      const data=Object.values(readSlot(i))
-     txt(data.filter(a=>a.won).length+'/100 BONES   '+data.filter(a=>a.clue).length+'/100 CLUES',x+239,y+10)
+     txt(data.filter(a=>a.won).length+'/200 BONES   '+data.filter(a=>a.clue).length+'/200 CLUES',x+239,y+10)
      txt(modes[readMode(i)]+(i===slot?'   /   ACTIVE':''),x+239,y+24,1,'#97fbb3')
    }else{
      txt(modeInfo[i][0],x+246,y+10)
@@ -152,7 +155,7 @@ function forgetFlag(){
  writeValue(slotKey(slot)+'.flag',null)
 }
 function saveFlag(){
- const run={index:current,mode:difficulty,checkpoint,lives,score,stomps,found,ticks,
+ const run={inline:true,vaultUsed,towerDone,big:p.big,palsUsed:chief?.called,index:current,mode:difficulty,checkpoint,lives,score,stomps,found,ticks,
    biscuits:coins.map(a=>!!a.taken),pickups:items.map(a=>!!a.taken),
    bots:[...robots,...fruit].map(a=>!!a.dead),shield:p.shield,chiefHP:chief?.hp}
  checkpointMemory[slot]=run
@@ -164,15 +167,21 @@ function resumeFlag(){
  current=run.index
  setMode(run.mode)
  reset()
+ // Old saves used the takeoff flag before the tower occupied real space.
+ if(tower&&!run.inline&&run.checkpoint>=tower.start)run.checkpoint+=tower.end-tower.start
  if(!flags.includes(run.checkpoint))return forgetFlag()
  checkpoint=run.checkpoint
  spawn()
  ticks=run.ticks
  lives=run.lives;score=run.score;stomps=run.stomps;found=run.found
  p.shield=run.shield
+ p.big=run.big??p.big;vaultUsed=!!run.vaultUsed;towerDone=!!run.towerDone
+ if(chief)chief.called=!!run.palsUsed
  coins.forEach((a,i)=>a.taken=run.biscuits[i])
  items.forEach((a,i)=>a.taken=run.pickups[i])
- ;[...robots,...fruit].forEach((a,i)=>a.dead=run.bots[i])
+ const savedBots=[...robots,...fruit]
+ const original=tower&&!run.inline?savedBots.filter(a=>!a.perch||a.x<tower.start||a.x>tower.end):savedBots
+ original.forEach((a,i)=>a.dead=run.bots[i])
  if(chief)chief.hp=run.chiefHP
  say('BACK AT THE FLAG!')
 }

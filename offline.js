@@ -1,8 +1,9 @@
 // The release and script list are maintained by node scripts/version.cjs.
-const release = '458a0fec5ad4'
-const scripts = ["art.js","cases.js","neighborhood.js","harbor.js","sky.js","adventures.js","campaign.js","profiles.js","difficulty.js","game.js","device.js"]
+const release = '31174fe05a62'
+const scripts = ["art.js","cases.js","neighborhood.js","harbor.js","sky.js","adventures.js","campaign.js","profiles.js","difficulty.js","extras.js","game.js","device.js"]
 const version = 'chico-v' + release
-const assets = ['./chico.webmanifest', './chico-192.png', './chico-512.png',
+const assets = [
+  ...Array.from({length:6},(_,i) => './music/case'+i+'.wav'),'./chico.webmanifest', './chico-192.png', './chico-512.png',
   ...scripts.map(name => './' + name + '?' + release)]
 const home = new URL('./index.html', self.registration.scope).href
 const urls = new Set(assets.map(file => new URL(file, self.registration.scope).href))
